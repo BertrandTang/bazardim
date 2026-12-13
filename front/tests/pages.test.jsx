@@ -4,7 +4,7 @@ import {
   addFakeMessage,
   addFakePendingLicence,
   createOrder,
-  fetchOrders,
+  fetchOrder,
   fakeUserExists,
   fetchUnreadMessageCount,
   likeProduct,
@@ -82,6 +82,37 @@ describe('Home', () => {
     await renderWithProviders(<Home />);
     expect(screen.getAllByRole('article')).toHaveLength(PRODUCTS.length - 1);
     expect(screen.queryByText(/Vegeta/)).not.toBeInTheDocument();
+  });
+
+  it('filtre par fabricant (sans tenir compte des majuscules) et par prix', async () => {
+    // « Megahouse » et « MegaHouse » sont le même fabricant : 3 annonces.
+    await renderWithProviders(<Home />, { route: '/?fabricant=MegaHouse' });
+    expect(screen.getAllByRole('article')).toHaveLength(3);
+  });
+
+  it('filtre par prix maximum et trie par prix', async () => {
+    const { user } = await renderWithProviders(<Home />, { route: '/?prix_max=60' });
+    // 59,99 €, 54 €, 29,50 € et 24,99 € : les plus récentes d'abord (identifiant le plus grand).
+    const titles = () => screen.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent);
+    expect(titles()).toEqual(
+      ['Saitama', 'Eevee', 'Sailor Mercury', 'Vegeta'].map((name) => expect.stringContaining(name)),
+    );
+
+    await user.click(screen.getByRole('combobox', { name: 'Trier par' }));
+    await user.click(screen.getByRole('option', { name: 'Prix croissant' }));
+    expect(titles()).toEqual(
+      ['Saitama', 'Eevee', 'Sailor Mercury', 'Vegeta'].map((name) => expect.stringContaining(name)),
+    );
+    expect(screen.getByTestId('current-location')).toHaveTextContent('/?prix_max=60&tri=prix-croissant');
+
+    await user.click(screen.getByRole('combobox', { name: 'Trier par' }));
+    await user.click(screen.getByRole('option', { name: 'Prix décroissant' }));
+    expect(titles()).toEqual(
+      ['Vegeta', 'Sailor Mercury', 'Eevee', 'Saitama'].map((name) => expect.stringContaining(name)),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Effacer les filtres' }));
+    expect(screen.getAllByRole('article')).toHaveLength(PRODUCTS.length);
   });
 
   it('affiche un message quand rien ne correspond', async () => {
@@ -198,18 +229,40 @@ describe('Cart (panier)', () => {
     loginAs(1);
     fillCart([2]); // produit 2 : vendu par l'utilisateur 2
     const { user, unmount } = await renderWithProviders(<Cart />);
-    expect(screen.getByRole('button', { name: 'Commander et payer' })).toBeDisabled();
+    // Rien de renseigné : au clic, chaque champ manquant affiche son erreur et aucune commande n'est créée.
+    await user.click(screen.getByRole('button', { name: 'Commander et payer' }));
+    expect(screen.getByText('Indiquez le nom et le prénom du destinataire.')).toBeInTheDocument();
+    expect(screen.getByText('Choisissez l’adresse de livraison dans la liste.')).toBeInTheDocument();
+    expect(redirectTo).not.toHaveBeenCalled();
     unmount();
 
-    // Adresse choisie, mais destinataire pas encore renseigné : toujours impossible de commander.
+    // Adresse choisie (gardée d'une visite à l'autre) et destinataire renseigné : la commande part.
     localStorage.setItem('shippingAddress', JSON.stringify(SHIPPING_ADDRESS));
     await renderWithProviders(<Cart />);
-    expect(screen.getByRole('button', { name: 'Commander et payer' })).toBeDisabled();
     await fillRecipient(user);
     await user.click(screen.getByRole('button', { name: 'Commander et payer' }));
     expect(redirectTo).toHaveBeenCalledWith('https://checkout.stripe.com/c/pay/fausse-session-1');
     // La commande enregistre le destinataire complet.
-    expect((await fetchOrders())[0]).toMatchObject({ ...RECIPIENT, shipping_address: SHIPPING_ADDRESS.label });
+    expect(await fetchOrder(1)).toMatchObject({ ...RECIPIENT, shipping_address: SHIPPING_ADDRESS.label });
+  });
+
+  it('affiche sous le champ un téléphone invalide, sans créer de commande', async () => {
+    loginAs(1);
+    fillCart([2]);
+    localStorage.setItem('shippingAddress', JSON.stringify(SHIPPING_ADDRESS));
+    const { user } = await renderWithProviders(<Cart />);
+    await user.type(screen.getByLabelText(/Nom et prénom du destinataire/), RECIPIENT.shipping_name);
+    await user.type(screen.getByLabelText(/Téléphone/), 'azerty');
+    await user.click(screen.getByRole('button', { name: 'Commander et payer' }));
+
+    expect(screen.getByLabelText(/Téléphone/)).toHaveAccessibleDescription(
+      'Numéro de téléphone invalide (exemple : 06 12 34 56 78).',
+    );
+    expect(redirectTo).not.toHaveBeenCalled();
+    // Le message disparaît dès que l'utilisateur corrige le champ.
+    await user.clear(screen.getByLabelText(/Téléphone/));
+    await user.type(screen.getByLabelText(/Téléphone/), RECIPIENT.shipping_phone);
+    expect(screen.queryByText(/Numéro de téléphone invalide/)).not.toBeInTheDocument();
   });
 
   it('affiche le refus de l’API (achat de sa propre annonce)', async () => {
@@ -270,6 +323,17 @@ describe('Product (fiche produit)', () => {
     expect(screen.getByRole('button', { name: 'AJOUTER' })).toBeInTheDocument();
     const structuredData = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
     expect(structuredData).toMatchObject({ '@type': 'Product', offers: { price: '59.99', priceCurrency: 'EUR' } });
+  });
+
+  it('ses étiquettes mènent aux annonces de la même catégorie, licence, personnage ou tag', async () => {
+    await renderWithProviders(<Product />, { route: '/product/1', path: '/product/:id' });
+    expect(screen.getByRole('link', { name: 'FIGURINE' })).toHaveAttribute('href', '/figurines');
+    expect(screen.getByRole('link', { name: 'Dragon Ball Z' })).toHaveAttribute(
+      'href',
+      '/licences?licence=Dragon%20Ball%20Z',
+    );
+    expect(screen.getByRole('link', { name: 'Vegeta' })).toHaveAttribute('href', '/?q=Vegeta');
+    expect(screen.getByRole('link', { name: 'shf' })).toHaveAttribute('href', '/?q=shf');
   });
 
   it('indique une annonce vendue, sans bouton pour l’ajouter au panier', async () => {
@@ -382,10 +446,12 @@ describe('Profile (mon profil)', () => {
       <Profile />
     </RequireAuth>
   );
+  // Comme dans App.jsx : chaque onglet a sa propre adresse (/profile, /profile/my-products...).
+  const PROFILE_ROUTE = { route: '/profile', path: '/profile/:section?' };
 
   it('met à jour le pseudo', async () => {
     loginAs(1);
-    const { user } = await renderWithProviders(profilePage);
+    const { user } = await renderWithProviders(profilePage, PROFILE_ROUTE);
     const usernameInput = screen.getByLabelText('Pseudo');
     await user.clear(usernameInput);
     await user.type(usernameInput, 'Collec92');
@@ -395,7 +461,7 @@ describe('Profile (mon profil)', () => {
 
   it('change la photo de profil avec une image de l’appareil', async () => {
     loginAs(1);
-    const { user } = await renderWithProviders(profilePage);
+    const { user } = await renderWithProviders(profilePage, PROFILE_ROUTE);
     // L'utilisateur 1 a déjà une photo : le bouton propose de la changer.
     await user.upload(screen.getByLabelText('Changer l’image'), new File(['photo'], 'moi.png', { type: 'image/png' }));
     expect(screen.getByRole('img', { name: /Photo de profil/ })).toHaveAttribute(
@@ -408,7 +474,7 @@ describe('Profile (mon profil)', () => {
 
   it('refuse un changement d’email sans le mot de passe actuel', async () => {
     loginAs(1);
-    const { user } = await renderWithProviders(profilePage);
+    const { user } = await renderWithProviders(profilePage, PROFILE_ROUTE);
     const emailInput = screen.getByLabelText('Email');
     await user.clear(emailInput);
     await user.type(emailInput, 'nouvel-email@example.com');
@@ -420,14 +486,14 @@ describe('Profile (mon profil)', () => {
     loginAs(1);
     await likeProduct(2); // l'utilisateur 1 a mis le produit 2 (Luffy) en favori
     vi.spyOn(window, 'confirm').mockReturnValue(true);
-    const { user } = await renderWithProviders(profilePage);
+    const { user } = await renderWithProviders(profilePage, PROFILE_ROUTE);
 
-    await user.click(screen.getByRole('button', { name: 'Mes produits' }));
+    await user.click(screen.getByRole('link', { name: 'Mes produits' }));
     const myProductsCount = screen.getAllByRole('article').length;
     await user.click(screen.getAllByRole('button', { name: 'Supprimer' })[0]);
     expect(screen.getAllByRole('article')).toHaveLength(myProductsCount - 1);
 
-    await user.click(screen.getByRole('button', { name: 'Mes likes' }));
+    await user.click(screen.getByRole('link', { name: 'Mes likes' }));
     expect(screen.getByRole('heading', { name: PRODUCTS[1].title })).toBeInTheDocument();
   });
 
@@ -442,8 +508,8 @@ describe('Profile (mon profil)', () => {
     markFakeOrderAsPaid(orderId);
 
     loginAs(1);
-    const { user } = await renderWithProviders(profilePage);
-    await user.click(screen.getByRole('button', { name: 'Mes produits' }));
+    const { user } = await renderWithProviders(profilePage, PROFILE_ROUTE);
+    await user.click(screen.getByRole('link', { name: 'Mes produits' }));
 
     const soldCard = screen.getByRole('heading', { name: PRODUCTS[0].title }).closest('article');
     expect(within(soldCard).getByText('Vendu')).toBeInTheDocument();
@@ -460,14 +526,24 @@ describe('Profile (mon profil)', () => {
 
     // L'acheteur (utilisateur 2) voit l'article expédié dans « Mes commandes ».
     loginAs(2);
-    await renderWithProviders(profilePage);
-    await user.click(screen.getAllByRole('button', { name: 'Mes commandes' }).at(-1));
+    await renderWithProviders(profilePage, PROFILE_ROUTE);
+    await user.click(screen.getAllByRole('link', { name: 'Mes commandes' }).at(-1));
     expect(await screen.findByText(/^Expédié le/)).toBeInTheDocument();
+  });
+
+  it('ouvre directement l’onglet de l’adresse, et revient sur « Profil » pour une adresse inconnue', async () => {
+    loginAs(1);
+    const { unmount } = await renderWithProviders(profilePage, { ...PROFILE_ROUTE, route: '/profile/likes' });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Mes likes');
+    unmount();
+
+    await renderWithProviders(profilePage, { ...PROFILE_ROUTE, route: '/profile/nimporte-quoi' });
+    expect(screen.getByTestId('current-location')).toHaveTextContent(/^\/profile$/);
   });
 
   it('supprime le compte après avoir écrit SUPPRIMER et donné son mot de passe', async () => {
     loginAs(1);
-    const { user } = await renderWithProviders(profilePage, { route: '/profile', path: '/profile' });
+    const { user } = await renderWithProviders(profilePage, PROFILE_ROUTE);
     await user.click(screen.getByRole('button', { name: 'Supprimer mon compte' }));
 
     // La pop-up est ouverte ; le bouton reste désactivé tant que le mot n'est pas exactement "SUPPRIMER".
@@ -498,7 +574,7 @@ describe('Profile (mon profil)', () => {
 
   it('ferme la pop-up sans rien supprimer avec Annuler', async () => {
     loginAs(1);
-    const { user } = await renderWithProviders(profilePage);
+    const { user } = await renderWithProviders(profilePage, PROFILE_ROUTE);
     await user.click(screen.getByRole('button', { name: 'Supprimer mon compte' }));
     await user.click(screen.getByRole('button', { name: 'Annuler' }));
     // La pop-up se ferme avec une petite animation : on attend qu'elle ait disparu.
@@ -508,13 +584,26 @@ describe('Profile (mon profil)', () => {
 
   it('liste mes commandes', async () => {
     loginAs(1);
-    const { user } = await renderWithProviders(profilePage);
-    await user.click(screen.getByRole('button', { name: 'Mes commandes' }));
+    const { user } = await renderWithProviders(profilePage, PROFILE_ROUTE);
+    await user.click(screen.getByRole('link', { name: 'Mes commandes' }));
+    expect(await screen.findByText('Vous n’avez pas encore passé de commande.')).toBeInTheDocument();
+    // L'adresse suit l'onglet ouvert.
+    expect(screen.getByTestId('current-location')).toHaveTextContent('/profile/orders');
+
+    // Paiement pas encore fait (abandonné sur Stripe) : la commande n'est pas listée.
+    const { order_id: orderId } = await createOrder({
+      product_ids: [2, 3],
+      ...RECIPIENT,
+      shipping_address: SHIPPING_ADDRESS.label,
+    });
+    await user.click(screen.getByRole('link', { name: 'Mes likes' }));
+    await user.click(screen.getByRole('link', { name: 'Mes commandes' }));
     expect(await screen.findByText('Vous n’avez pas encore passé de commande.')).toBeInTheDocument();
 
-    await createOrder({ product_ids: [2, 3], ...RECIPIENT, shipping_address: SHIPPING_ADDRESS.label });
-    await user.click(screen.getByRole('button', { name: 'Mes likes' }));
-    await user.click(screen.getByRole('button', { name: 'Mes commandes' }));
+    // Une fois payée, elle apparaît.
+    markFakeOrderAsPaid(orderId);
+    await user.click(screen.getByRole('link', { name: 'Mes likes' }));
+    await user.click(screen.getByRole('link', { name: 'Mes commandes' }));
     expect(await screen.findByRole('heading', { name: /Commande n° 1/ })).toBeInTheDocument();
     // Articles : 74.99 € + 99.99 € = 174.98 € ; frais : 0.70 € + 5 % (8.75 €) = 9.45 €.
     expect(screen.getByText(/^Frais de service/)).toHaveTextContent('9.45 €');

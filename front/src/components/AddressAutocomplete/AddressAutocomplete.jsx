@@ -15,8 +15,9 @@ const TYPING_DELAY = 300;
  * @param {object} props
  * @param {object|null} props.value - Adresse choisie ({ id, label, postcode, city }) ou null.
  * @param {Function} props.onChange - Appelée avec la nouvelle adresse (ou null si on l'efface).
+ * @param {string} [props.error] - Message d'erreur à afficher sous le champ (ex : adresse manquante).
  */
-export default function AddressAutocomplete({ value, onChange }) {
+export default function AddressAutocomplete({ value, onChange, error }) {
   const [inputText, setInputText] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -78,8 +79,8 @@ export default function AddressAutocomplete({ value, onChange }) {
         <TextField
           {...inputProps}
           label="Adresse de livraison"
-          error={Boolean(errorMessage)}
-          helperText={errorMessage || 'Ex : 10 rue de Rivoli, Paris'}
+          error={Boolean(errorMessage || error)}
+          helperText={errorMessage || error || 'Ex : 10 rue de Rivoli, Paris'}
         />
       )}
     />
