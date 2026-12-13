@@ -50,11 +50,11 @@ et à quoi elle sert, le fonctionnement des modules importants et les commandes 
                                                                      (autocomplétion d'adresse)
 ```
 
-| Partie | Technologies | Rôle |
-| --- | --- | --- |
-| **Front** (`front/`) | React 19, Vite 7, Material UI 7, React Router 7 | Ce que voit l'utilisateur : pages, formulaires, panier |
-| **Back** (`back/`) | Node.js 22, Express 5, PostgreSQL 17, zod, Stripe | L'API REST : règles métier, sécurité, base de données, paiement |
-| **Base de données** | PostgreSQL 17 dans Docker | Stockage des comptes, annonces, messages, commandes |
+| Partie               | Technologies                                      | Rôle                                                            |
+| -------------------- | ------------------------------------------------- | --------------------------------------------------------------- |
+| **Front** (`front/`) | React 19, Vite 7, Material UI 7, React Router 7   | Ce que voit l'utilisateur : pages, formulaires, panier          |
+| **Back** (`back/`)   | Node.js 22, Express 5, PostgreSQL 17, zod, Stripe | L'API REST : règles métier, sécurité, base de données, paiement |
+| **Base de données**  | PostgreSQL 17 dans Docker                         | Stockage des comptes, annonces, messages, commandes             |
 
 Les deux parties communiquent en **JSON** par une **API REST**. L'utilisateur connecté est reconnu grâce à
 un **cookie** (jeton JWT) déposé par l'API.
@@ -71,33 +71,33 @@ Les dépendances sont listées dans `front/package.json`. `npm install` les tél
 
 Elles font partie du site livré aux visiteurs.
 
-| Paquet | Rôle | Où il est utilisé |
-| --- | --- | --- |
-| **react** | La bibliothèque d'interface : on décrit l'écran avec des **composants** (fonctions qui renvoient du JSX), React met la page à jour quand les données changent. | Partout |
-| **react-dom** | Fait le lien entre React et la page HTML du navigateur (`createRoot(...).render(...)`). | `src/main.jsx` |
-| **react-router-dom** | Le **routage** : associe une adresse (`/product/12`) à une page, sans recharger le site. Fournit `<Link>`, `useNavigate`, `useParams`, `useSearchParams`. | `src/App.jsx`, toutes les pages |
-| **@mui/material** | **Material UI** : bibliothèque de composants prêts à l'emploi (boutons, champs de formulaire, onglets, fenêtres de dialogue, autocomplétion). | Formulaires, profil, panier, pop-up de suppression |
-| **@mui/icons-material** | Les icônes Material (ex : l'œil pour afficher le mot de passe). | `components/PasswordField` |
-| **@emotion/react**, **@emotion/styled** | Le moteur de styles utilisé **en interne** par Material UI (obligatoire avec MUI, on ne l'utilise pas directement). | Indirectement, via MUI |
+| Paquet                                  | Rôle                                                                                                                                                           | Où il est utilisé                                  |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **react**                               | La bibliothèque d'interface : on décrit l'écran avec des **composants** (fonctions qui renvoient du JSX), React met la page à jour quand les données changent. | Partout                                            |
+| **react-dom**                           | Fait le lien entre React et la page HTML du navigateur (`createRoot(...).render(...)`).                                                                        | `src/main.jsx`                                     |
+| **react-router-dom**                    | Le **routage** : associe une adresse (`/product/12`) à une page, sans recharger le site. Fournit `<Link>`, `useNavigate`, `useParams`, `useSearchParams`.      | `src/App.jsx`, toutes les pages                    |
+| **@mui/material**                       | **Material UI** : bibliothèque de composants prêts à l'emploi (boutons, champs de formulaire, onglets, fenêtres de dialogue, autocomplétion).                  | Formulaires, profil, panier, pop-up de suppression |
+| **@mui/icons-material**                 | Les icônes Material (ex : l'œil pour afficher le mot de passe).                                                                                                | `components/PasswordField`                         |
+| **@emotion/react**, **@emotion/styled** | Le moteur de styles utilisé **en interne** par Material UI (obligatoire avec MUI, on ne l'utilise pas directement).                                            | Indirectement, via MUI                             |
 
 ### Outils de développement (`devDependencies`)
 
 Ils servent à développer, tester et construire le site, mais ne sont pas envoyés aux visiteurs.
 
-| Paquet | Rôle |
-| --- | --- |
-| **vite** | Le serveur de développement (rechargement instantané à chaque modification) et l'outil de **build** qui produit le site optimisé dans `dist/`. |
-| **@vitejs/plugin-react** | Permet à Vite de comprendre le JSX et active le rechargement à chaud des composants React. |
-| **vitest** | Le lanceur de **tests** (même configuration que Vite). |
-| **@vitest/coverage-v8** | Calcule la **couverture de code** des tests (seuil minimal : 50 %, exigé par la grille). |
-| **jsdom** | Simule un navigateur (document, fenêtre, localStorage) dans Node.js, pour les tests. |
-| **@testing-library/react** | Affiche un composant dans les tests et le cherche « comme un utilisateur » (par son texte, son rôle). |
-| **@testing-library/user-event** | Simule les actions de l'utilisateur dans les tests : clics, frappe au clavier. |
-| **@testing-library/jest-dom** | Ajoute des vérifications lisibles : `toBeInTheDocument()`, `toBeDisabled()`… |
-| **eslint**, **@eslint/js**, **globals** | L'**analyse statique** : détecte les erreurs et mauvaises pratiques sans lancer le code. |
-| **eslint-plugin-react-hooks** | Vérifie les règles des hooks React (ex : dépendances de `useEffect`). |
-| **eslint-plugin-react-refresh** | Vérifie que les fichiers restent compatibles avec le rechargement à chaud. |
-| **prettier** | Le **formatage** automatique du code (indentation, guillemets, longueur des lignes). |
+| Paquet                                  | Rôle                                                                                                                                           |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **vite**                                | Le serveur de développement (rechargement instantané à chaque modification) et l'outil de **build** qui produit le site optimisé dans `dist/`. |
+| **@vitejs/plugin-react**                | Permet à Vite de comprendre le JSX et active le rechargement à chaud des composants React.                                                     |
+| **vitest**                              | Le lanceur de **tests** (même configuration que Vite).                                                                                         |
+| **@vitest/coverage-v8**                 | Calcule la **couverture de code** des tests (seuil minimal : 50 %, exigé par la grille).                                                       |
+| **jsdom**                               | Simule un navigateur (document, fenêtre, localStorage) dans Node.js, pour les tests.                                                           |
+| **@testing-library/react**              | Affiche un composant dans les tests et le cherche « comme un utilisateur » (par son texte, son rôle).                                          |
+| **@testing-library/user-event**         | Simule les actions de l'utilisateur dans les tests : clics, frappe au clavier.                                                                 |
+| **@testing-library/jest-dom**           | Ajoute des vérifications lisibles : `toBeInTheDocument()`, `toBeDisabled()`…                                                                   |
+| **eslint**, **@eslint/js**, **globals** | L'**analyse statique** : détecte les erreurs et mauvaises pratiques sans lancer le code.                                                       |
+| **eslint-plugin-react-hooks**           | Vérifie les règles des hooks React (ex : dépendances de `useEffect`).                                                                          |
+| **eslint-plugin-react-refresh**         | Vérifie que les fichiers restent compatibles avec le rechargement à chaud.                                                                     |
+| **prettier**                            | Le **formatage** automatique du code (indentation, guillemets, longueur des lignes).                                                           |
 
 ## Organisation du code front
 
@@ -132,21 +132,21 @@ front/
 
 ### 2. Les routes (`App.jsx`)
 
-| Adresse | Page | Accès |
-| --- | --- | --- |
-| `/` , `/figurines`, `/figurines-articulees`, `/statue`, `/licences` | `Home` : liste des annonces en vente, filtrée par catégorie, licence ou recherche (`?q=...`) | Tout le monde |
-| `/product/:id` | `Product` : fiche d'une annonce (modification et suppression pour son vendeur) | Tout le monde |
-| `/user/:id` | `UserProfile` : profil public d'un vendeur et ses annonces | Tout le monde |
-| `/cart` | `Cart` : panier, destinataire (nom, téléphone, adresse), total avec frais de service | Tout le monde (connexion pour payer) |
-| `/auth`, `/signup` | Connexion, inscription | Tout le monde |
-| `/vendre` | `Sell` : mettre une annonce en vente | Connecté |
-| `/profile` | `Profile` : onglets Profil, Mes produits, Mes likes, Mes commandes | Connecté |
-| `/messages` | `Messages` : messages reçus et envoyés | Connecté |
-| `/admin/licences` | `AdminLicences` : modération des licences saisies par les vendeurs | Administrateur |
-| `/commande/confirmation` | Retour du paiement Stripe | Connecté |
-| `/comment-ca-marche` | `HowItWorks` : tutoriel pour vendre et acheter, et pourquoi le titre est automatique | Tout le monde |
-| `/mentions-legales`, `/confidentialite`, `/conditions-generales` | Pages légales | Tout le monde |
-| toute autre adresse | `NotFound` (erreur 404) | Tout le monde |
+| Adresse                                                             | Page                                                                                         | Accès                                |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `/` , `/figurines`, `/figurines-articulees`, `/statue`, `/licences` | `Home` : liste des annonces en vente, filtrée par catégorie, licence ou recherche (`?q=...`) | Tout le monde                        |
+| `/product/:id`                                                      | `Product` : fiche d'une annonce (modification et suppression pour son vendeur)               | Tout le monde                        |
+| `/user/:id`                                                         | `UserProfile` : profil public d'un vendeur et ses annonces                                   | Tout le monde                        |
+| `/cart`                                                             | `Cart` : panier, destinataire (nom, téléphone, adresse), total avec frais de service         | Tout le monde (connexion pour payer) |
+| `/auth`, `/signup`                                                  | Connexion, inscription                                                                       | Tout le monde                        |
+| `/vendre`                                                           | `Sell` : mettre une annonce en vente                                                         | Connecté                             |
+| `/profile`                                                          | `Profile` : onglets Profil, Mes produits, Mes likes, Mes commandes                           | Connecté                             |
+| `/messages`                                                         | `Messages` : messages reçus et envoyés                                                       | Connecté                             |
+| `/admin/licences`                                                   | `AdminLicences` : modération des licences saisies par les vendeurs                           | Administrateur                       |
+| `/commande/confirmation`                                            | Retour du paiement Stripe                                                                    | Connecté                             |
+| `/comment-ca-marche`                                                | `HowItWorks` : tutoriel pour vendre et acheter, et pourquoi le titre est automatique         | Tout le monde                        |
+| `/mentions-legales`, `/confidentialite`, `/conditions-generales`    | Pages légales                                                                                | Tout le monde                        |
+| toute autre adresse                                                 | `NotFound` (erreur 404)                                                                      | Tout le monde                        |
 
 - Les pages réservées sont entourées de `<RequireAuth>` : un visiteur est envoyé vers `/auth`,
   puis ramené à la page demandée après sa connexion.
@@ -158,13 +158,13 @@ front/
 Un **contexte** React rend une donnée accessible à n'importe quel composant, sans la passer de parent en enfant.
 Chaque contexte a un **Provider** (qui détient les données, déclaré dans `App.jsx`) et un **hook** pour les lire.
 
-| Contexte | Hook | Contenu | D'où viennent les données |
-| --- | --- | --- | --- |
-| `AuthContext` | `useAuth()` | Utilisateur connecté, `login`, `logout`, `register`, `updateAccount`, `deleteAccount` | API (`/api/auth/me` au chargement) |
-| `ProductsContext` | `useProducts()` | Toutes les annonces, les annonces encore en vente, les licences ; ajouter, modifier, supprimer | API (`/api/products`) |
-| `CartContext` | `useCart()` | Annonces du panier, total, ajouter / retirer / vider | **localStorage** (identifiants des annonces) |
-| `LikesContext` | `useLikes()` | Annonces en favoris, `toggleLike` | API (`/api/likes`) |
-| `MessagesContext` | `useMessages()` | Nombre de messages non lus (pastille rouge) | API (`/api/messages/unread-count`) |
+| Contexte          | Hook            | Contenu                                                                                        | D'où viennent les données                    |
+| ----------------- | --------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `AuthContext`     | `useAuth()`     | Utilisateur connecté, `login`, `logout`, `register`, `updateAccount`, `deleteAccount`          | API (`/api/auth/me` au chargement)           |
+| `ProductsContext` | `useProducts()` | Toutes les annonces, les annonces encore en vente, les licences ; ajouter, modifier, supprimer | API (`/api/products`)                        |
+| `CartContext`     | `useCart()`     | Annonces du panier, total, ajouter / retirer / vider                                           | **localStorage** (identifiants des annonces) |
+| `LikesContext`    | `useLikes()`    | Annonces en favoris, `toggleLike`                                                              | API (`/api/likes`)                           |
+| `MessagesContext` | `useMessages()` | Nombre de messages non lus (pastille rouge)                                                    | API (`/api/messages/unread-count`)           |
 
 L'ordre des Providers compte : le panier a besoin des annonces, les favoris ont besoin de l'utilisateur connecté.
 
@@ -176,35 +176,35 @@ même sans être connecté.
 
 ### Composants réutilisables (`src/components/`)
 
-| Composant | Rôle |
-| --- | --- |
-| `Layout` | Structure commune : lien « Aller au contenu » (accessibilité), barre de navigation, page, pied de page |
+| Composant                                    | Rôle                                                                                                                                                                                                                                                                            |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Layout`                                     | Structure commune : lien « Aller au contenu » (accessibilité), barre de navigation, page, pied de page                                                                                                                                                                          |
 | `NavBar` (+ `NavBarDropdown`, `NavBarIcons`) | Logo, recherche, menus Catégories / Licences (souris, doigt et clavier), lien « Comment ça marche ? », liens du compte, pastille des messages, panier. Mise en page en **grille CSS** sur deux lignes (une seule colonne réorganisée sur téléphone), sans défilement horizontal |
-| `Footer` | Copyright et liens vers les pages légales |
-| `ProductCard` | Carte d'une annonce : image, bandeau « Vendu », étiquettes, prix, cœur des favoris, bouton panier ; côté vendeur : Modifier / Supprimer, acheteur, adresse et bouton « Marquer comme expédié » |
-| `ProductForm` | Formulaire d'annonce, utilisé pour la mise en vente **et** pour la modification |
-| `ImageUploadField` | Choix d'une image sur l'appareil, envoi à l'API et aperçu |
-| `AddToCartButton` | « Ajouter » au panier (désactivé « Dans le panier » si déjà ajouté) |
-| `AddressAutocomplete` | Champ d'adresse avec suggestions de l'API Adresse de l'État |
-| `OrderSummary` | Récapitulatif d'une commande : articles, suivi d'expédition, frais, total |
-| `MessageForm` | Formulaire d'envoi d'un message |
-| `PasswordField` | Champ mot de passe avec l'œil pour afficher / masquer |
-| `DeleteAccountDialog` | Pop-up de suppression du compte (écrire « SUPPRIMER » + mot de passe) |
-| `RequireAuth` | Protège une page : redirige un visiteur vers la connexion |
-| `SellerLink` | Pastille avec l'initiale et le pseudo d'un vendeur, lien vers son profil |
-| `PageMetadata` | Titre de l'onglet, description, balises Open Graph et `noindex` (SEO), propres à chaque page |
+| `Footer`                                     | Copyright et liens vers les pages légales                                                                                                                                                                                                                                       |
+| `ProductCard`                                | Carte d'une annonce : image, bandeau « Vendu », étiquettes, prix, cœur des favoris, bouton panier ; côté vendeur : Modifier / Supprimer, acheteur, adresse et bouton « Marquer comme expédié »                                                                                  |
+| `ProductForm`                                | Formulaire d'annonce, utilisé pour la mise en vente **et** pour la modification                                                                                                                                                                                                 |
+| `ImageUploadField`                           | Choix d'une image sur l'appareil, envoi à l'API et aperçu                                                                                                                                                                                                                       |
+| `AddToCartButton`                            | « Ajouter » au panier (désactivé « Dans le panier » si déjà ajouté)                                                                                                                                                                                                             |
+| `AddressAutocomplete`                        | Champ d'adresse avec suggestions de l'API Adresse de l'État                                                                                                                                                                                                                     |
+| `OrderSummary`                               | Récapitulatif d'une commande : articles, suivi d'expédition, frais, total                                                                                                                                                                                                       |
+| `MessageForm`                                | Formulaire d'envoi d'un message                                                                                                                                                                                                                                                 |
+| `PasswordField`                              | Champ mot de passe avec l'œil pour afficher / masquer                                                                                                                                                                                                                           |
+| `DeleteAccountDialog`                        | Pop-up de suppression du compte (écrire « SUPPRIMER » + mot de passe)                                                                                                                                                                                                           |
+| `RequireAuth`                                | Protège une page : redirige un visiteur vers la connexion                                                                                                                                                                                                                       |
+| `SellerLink`                                 | Pastille avec l'initiale et le pseudo d'un vendeur, lien vers son profil                                                                                                                                                                                                        |
+| `PageMetadata`                               | Titre de l'onglet, description, balises Open Graph et `noindex` (SEO), propres à chaque page                                                                                                                                                                                    |
 
 ### Utilitaires (`src/utils/`, `src/data/`)
 
-| Fichier | Rôle |
-| --- | --- |
-| `productHelpers.js` | `formatPrice` (« 59.99 € »), `getProductImage` (image ou image de démo) |
-| `productTitle.js` | Aperçu du titre automatique de l'annonce (« Type – Personnage (Édition Ver.) », ou le fabricant). Le vrai calcul est fait par l'API. |
-| `serviceFee.js` | Calcul **affiché** des frais de service (0,70 € + 5 %). Le vrai calcul est fait par l'API. |
-| `formatDate.js` | Date au format français « 23/11/2026 » |
-| `redirect.js` | Redirection complète (vers Stripe, ou rechargement après suppression du compte) |
-| `data/categories.js` | Les 3 catégories : valeur en base, libellé, adresse de la page |
-| `data/legalInformation.js` | Éditeur, contact et hébergeur affichés sur les pages légales |
+| Fichier                    | Rôle                                                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `productHelpers.js`        | `formatPrice` (« 59.99 € »), `getProductImage` (image ou image de démo)                                                              |
+| `productTitle.js`          | Aperçu du titre automatique de l'annonce (« Type – Personnage (Édition Ver.) », ou le fabricant). Le vrai calcul est fait par l'API. |
+| `serviceFee.js`            | Calcul **affiché** des frais de service (0,70 € + 5 %). Le vrai calcul est fait par l'API.                                           |
+| `formatDate.js`            | Date au format français « 23/11/2026 »                                                                                               |
+| `redirect.js`              | Redirection complète (vers Stripe, ou rechargement après suppression du compte)                                                      |
+| `data/categories.js`       | Les 3 catégories : valeur en base, libellé, adresse de la page                                                                       |
+| `data/legalInformation.js` | Éditeur, contact et hébergeur affichés sur les pages légales                                                                         |
 
 ## Communication avec l'API
 
@@ -224,13 +224,13 @@ et l'annulation des requêtes devenues inutiles).
 
 ## Sécurité, SEO, accessibilité et performance
 
-| Thème | Ce qui est en place |
-| --- | --- |
-| **Sécurité** | Aucun mot de passe ni jeton dans le localStorage (cookie `httpOnly` illisible par le JavaScript) ; **CSP** ajoutée au build par un petit plugin dans `vite.config.js` (seuls les scripts du site et les appels vers notre API et l'API Adresse sont autorisés) ; React échappe automatiquement le texte affiché (protection XSS) |
-| **SEO** | `lang="fr"`, titre et description par page (`PageMetadata`), Open Graph, `robots.txt`, `sitemap.xml` généré par l'API, données structurées **schema.org Product** sur la fiche produit. Lighthouse SEO : 100 sur les pages publiques |
-| **Accessibilité** | Un `<h1>` par page, lien « Aller au contenu », menus utilisables au clavier, contrastes WCAG AA, libellés ARIA. Lighthouse accessibilité : 100. **Fond décoratif** (`body::before` dans `index.css`) : pastels assez clairs pour que tout texte garde au moins 4,5:1, y compris au survol ; supprimé si l'utilisateur demande plus de contraste (`prefers-contrast: more`) ou utilise un mode de couleurs forcées. **Thème MUI** (`theme.js`) : le bleu par défaut de Material UI (4:1 sur le fond pastel) est remplacé par le violet de la charte (au moins 5,6:1 partout) |
-| **Performance / éco-conception** | Pages chargées à la demande (`React.lazy`), photos envoyées limitées à 2 Mo, images chargées seulement quand elles deviennent visibles (`loading="lazy"`) ; les photos du jeu de démonstration ont été réduites à la main (41 Mo → 2,3 Mo), celles des vendeurs ne sont pas encore compressées automatiquement |
-| **Responsive** | Toutes les pages vérifiées à 320, 375 et 1280 px de large |
+| Thème                            | Ce qui est en place                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sécurité**                     | Aucun mot de passe ni jeton dans le localStorage (cookie `httpOnly` illisible par le JavaScript) ; **CSP** ajoutée au build par un petit plugin dans `vite.config.js` (seuls les scripts du site et les appels vers notre API et l'API Adresse sont autorisés) ; React échappe automatiquement le texte affiché (protection XSS)                                                                                                                                                                                                                                            |
+| **SEO**                          | `lang="fr"`, titre et description par page (`PageMetadata`), Open Graph, `robots.txt`, `sitemap.xml` généré par l'API, données structurées **schema.org Product** sur la fiche produit. Lighthouse SEO : 100 sur les pages publiques                                                                                                                                                                                                                                                                                                                                        |
+| **Accessibilité**                | Un `<h1>` par page, lien « Aller au contenu », menus utilisables au clavier, contrastes WCAG AA, libellés ARIA. Lighthouse accessibilité : 100. **Fond décoratif** (`body::before` dans `index.css`) : pastels assez clairs pour que tout texte garde au moins 4,5:1, y compris au survol ; supprimé si l'utilisateur demande plus de contraste (`prefers-contrast: more`) ou utilise un mode de couleurs forcées. **Thème MUI** (`theme.js`) : le bleu par défaut de Material UI (4:1 sur le fond pastel) est remplacé par le violet de la charte (au moins 5,6:1 partout) |
+| **Performance / éco-conception** | Pages chargées à la demande (`React.lazy`), photos envoyées limitées à 2 Mo, images chargées seulement quand elles deviennent visibles (`loading="lazy"`) ; les photos du jeu de démonstration ont été réduites à la main (41 Mo → 2,3 Mo), celles des vendeurs ne sont pas encore compressées automatiquement                                                                                                                                                                                                                                                              |
+| **Responsive**                   | Toutes les pages vérifiées à 320, 375 et 1280 px de large                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ## Tests du front
 
@@ -245,17 +245,17 @@ et l'annulation des requêtes devenues inutiles).
 
 À lancer dans le dossier `front/` :
 
-| Commande | Rôle |
-| --- | --- |
-| `npm install` | Installe les dépendances (à faire une fois, et après chaque changement de `package.json`) |
-| `npm run dev` | Lance le site en développement sur **http://localhost:5173** (l'API doit tourner aussi) |
-| `npm run build` | Construit le site optimisé pour la production dans `dist/` (avec la CSP) |
-| `npm run preview` | Sert le build de production en local sur http://localhost:4173 |
-| `npm test` | Lance les tests une fois |
-| `npm run test:watch` | Relance les tests à chaque modification |
-| `npm run test:coverage` | Tests + rapport de couverture (`coverage/index.html`), échoue sous 50 % |
-| `npm run lint` | Analyse statique (ESLint) |
-| `npm run format` / `npm run format:check` | Formate le code / vérifie le formatage (Prettier) |
+| Commande                                  | Rôle                                                                                      |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `npm install`                             | Installe les dépendances (à faire une fois, et après chaque changement de `package.json`) |
+| `npm run dev`                             | Lance le site en développement sur **http://localhost:5173** (l'API doit tourner aussi)   |
+| `npm run build`                           | Construit le site optimisé pour la production dans `dist/` (avec la CSP)                  |
+| `npm run preview`                         | Sert le build de production en local sur http://localhost:4173                            |
+| `npm test`                                | Lance les tests une fois                                                                  |
+| `npm run test:watch`                      | Relance les tests à chaque modification                                                   |
+| `npm run test:coverage`                   | Tests + rapport de couverture (`coverage/index.html`), échoue sous 50 %                   |
+| `npm run lint`                            | Analyse statique (ESLint)                                                                 |
+| `npm run format` / `npm run format:check` | Formate le code / vérifie le formatage (Prettier)                                         |
 
 Audit Lighthouse (après `npm run build && npm run preview`) :
 `npx lighthouse http://localhost:4173 --view --only-categories=performance,accessibility,best-practices,seo`
@@ -270,30 +270,30 @@ Listées dans `back/package.json`.
 
 ### Dépendances de l'API (`dependencies`)
 
-| Paquet | Rôle | Où il est utilisé |
-| --- | --- | --- |
-| **express** | Le **framework web** : crée le serveur, associe une route (`GET /api/products`) à une fonction, enchaîne les middlewares. La version 5 transmet automatiquement les erreurs des fonctions `async` au gestionnaire d'erreurs. | `src/app.js`, `src/routes/` |
-| **pg** | Le **client PostgreSQL** : ouvre un « pool » de connexions et exécute les requêtes SQL **paramétrées** (`$1`, `$2`). | `src/config/database.js`, `src/models/` |
-| **zod** | La **validation** des données reçues : on décrit la forme attendue (types, longueurs, formats) et zod refuse tout le reste avec un message par champ. Messages en français. | `src/validators/`, `src/config/config.js` |
-| **bcryptjs** | Le **hachage des mots de passe** : on ne stocke jamais un mot de passe, seulement son empreinte (coût 12). | `src/utils/passwords.js` |
-| **jsonwebtoken** | Crée et vérifie les **jetons JWT** de connexion (signés avec `JWT_SECRET`, valables 7 jours). | `src/middlewares/authentication.js` |
-| **cookie-parser** | Lit les cookies de la requête (`request.cookies`), pour retrouver le jeton de connexion. | `src/app.js` |
-| **helmet** | Ajoute des **en-têtes HTTP de sécurité** (`X-Content-Type-Options: nosniff`, protection contre le clickjacking, CSP de l'API...). | `src/app.js` |
-| **cors** | Le **CORS** : seul notre front a le droit d'appeler l'API depuis un navigateur. | `src/app.js` |
-| **express-rate-limit** | **Limite les tentatives** de connexion et d'inscription (20 par quart d'heure) contre les attaques par force brute. | `src/routes/auth.routes.js` |
-| **multer** | Reçoit les **fichiers envoyés** (images) au format `multipart/form-data`, vérifie le type et la taille. | `src/middlewares/imageUpload.js` |
-| **stripe** | Le SDK officiel **Stripe** : crée les pages de paiement (Checkout), vérifie les paiements et la signature des webhooks. | `src/config/stripe.js`, `src/controllers/orders.controller.js` |
-| **winston** | La **journalisation** : messages avec date et niveau (info, warn, error), affichés dans le terminal ; erreurs écrites dans `logs/errors.log`. | `src/config/logger.js` |
-| **swagger-ui-express** | Affiche la **documentation interactive** de l'API (Swagger) à partir de la description OpenAPI. | `src/app.js`, `src/docs/openapi.js` |
+| Paquet                 | Rôle                                                                                                                                                                                                                         | Où il est utilisé                                              |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **express**            | Le **framework web** : crée le serveur, associe une route (`GET /api/products`) à une fonction, enchaîne les middlewares. La version 5 transmet automatiquement les erreurs des fonctions `async` au gestionnaire d'erreurs. | `src/app.js`, `src/routes/`                                    |
+| **pg**                 | Le **client PostgreSQL** : ouvre un « pool » de connexions et exécute les requêtes SQL **paramétrées** (`$1`, `$2`).                                                                                                         | `src/config/database.js`, `src/models/`                        |
+| **zod**                | La **validation** des données reçues : on décrit la forme attendue (types, longueurs, formats) et zod refuse tout le reste avec un message par champ. Messages en français.                                                  | `src/validators/`, `src/config/config.js`                      |
+| **bcryptjs**           | Le **hachage des mots de passe** : on ne stocke jamais un mot de passe, seulement son empreinte (coût 12).                                                                                                                   | `src/utils/passwords.js`                                       |
+| **jsonwebtoken**       | Crée et vérifie les **jetons JWT** de connexion (signés avec `JWT_SECRET`, valables 7 jours).                                                                                                                                | `src/middlewares/authentication.js`                            |
+| **cookie-parser**      | Lit les cookies de la requête (`request.cookies`), pour retrouver le jeton de connexion.                                                                                                                                     | `src/app.js`                                                   |
+| **helmet**             | Ajoute des **en-têtes HTTP de sécurité** (`X-Content-Type-Options: nosniff`, protection contre le clickjacking, CSP de l'API...).                                                                                            | `src/app.js`                                                   |
+| **cors**               | Le **CORS** : seul notre front a le droit d'appeler l'API depuis un navigateur.                                                                                                                                              | `src/app.js`                                                   |
+| **express-rate-limit** | **Limite les tentatives** de connexion et d'inscription (20 par quart d'heure) contre les attaques par force brute.                                                                                                          | `src/routes/auth.routes.js`                                    |
+| **multer**             | Reçoit les **fichiers envoyés** (images) au format `multipart/form-data`, vérifie le type et la taille.                                                                                                                      | `src/middlewares/imageUpload.js`                               |
+| **stripe**             | Le SDK officiel **Stripe** : crée les pages de paiement (Checkout), vérifie les paiements et la signature des webhooks.                                                                                                      | `src/config/stripe.js`, `src/controllers/orders.controller.js` |
+| **winston**            | La **journalisation** : messages avec date et niveau (info, warn, error), affichés dans le terminal ; erreurs écrites dans `logs/errors.log`.                                                                                | `src/config/logger.js`                                         |
+| **swagger-ui-express** | Affiche la **documentation interactive** de l'API (Swagger) à partir de la description OpenAPI.                                                                                                                              | `src/app.js`, `src/docs/openapi.js`                            |
 
 ### Outils de développement (`devDependencies`)
 
-| Paquet | Rôle |
-| --- | --- |
-| **vitest** + **@vitest/coverage-v8** | Lanceur de tests et couverture de code (seuil de 50 %) |
-| **supertest** | Envoie de vraies requêtes HTTP à l'application Express pendant les tests, sans démarrer de serveur |
-| **eslint**, **@eslint/js**, **globals** | Analyse statique |
-| **prettier** | Formatage du code |
+| Paquet                                  | Rôle                                                                                               |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **vitest** + **@vitest/coverage-v8**    | Lanceur de tests et couverture de code (seuil de 50 %)                                             |
+| **supertest**                           | Envoie de vraies requêtes HTTP à l'application Express pendant les tests, sans démarrer de serveur |
+| **eslint**, **@eslint/js**, **globals** | Analyse statique                                                                                   |
+| **prettier**                            | Formatage du code                                                                                  |
 
 Node.js 22 fournit aussi directement : `--env-file` (lecture du `.env` sans dépendance), `--watch`
 (redémarrage automatique), `crypto.randomUUID` (noms des images), `fetch`.
@@ -332,17 +332,17 @@ Un **middleware** Express est une fonction `(request, response, next)` exécuté
 elle peut lire ou modifier la requête, répondre elle-même, ou passer la main au suivant avec `next()`.
 Ils sont déclarés dans `src/app.js`, **dans cet ordre** :
 
-| Ordre | Middleware | Rôle |
-| --- | --- | --- |
-| 1 | `helmet()` | Ajoute les en-têtes de sécurité à toutes les réponses |
-| 2 | `cors({ origin: FRONT_URL, credentials: true })` | N'autorise que le front, avec ses cookies |
-| 3 | `requestLogger` (maison) | Écrit une ligne par requête avec winston : `GET /api/products → 200 (12 ms)` (info, warn pour un 4xx, error pour un 5xx) |
-| 4 | `express.raw` sur `/api/stripe/webhook` | **Avant** `express.json` : Stripe a besoin du corps brut pour vérifier sa signature |
-| 5 | `express.json({ limit: '100kb' })` | Transforme le corps JSON en objet (`request.body`), refuse les envois géants |
-| 6 | `cookieParser()` | Remplit `request.cookies` |
-| 7 | Routes : `/api/health`, `/sitemap.xml`, `/api/docs`, `/api/auth`, `/api/users`, `/api/likes`, `/api/messages`, `/api/orders`, `/api/uploads`, `/uploads` (images), `/api/products` | Le travail demandé |
-| 8 | `notFoundHandler` | Aucune route ne correspond : 404 |
-| 9 | `errorHandler` | **Toujours en dernier** : transforme toute erreur en réponse JSON propre |
+| Ordre | Middleware                                                                                                                                                                         | Rôle                                                                                                                     |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 1     | `helmet()`                                                                                                                                                                         | Ajoute les en-têtes de sécurité à toutes les réponses                                                                    |
+| 2     | `cors({ origin: FRONT_URL, credentials: true })`                                                                                                                                   | N'autorise que le front, avec ses cookies                                                                                |
+| 3     | `requestLogger` (maison)                                                                                                                                                           | Écrit une ligne par requête avec winston : `GET /api/products → 200 (12 ms)` (info, warn pour un 4xx, error pour un 5xx) |
+| 4     | `express.raw` sur `/api/stripe/webhook`                                                                                                                                            | **Avant** `express.json` : Stripe a besoin du corps brut pour vérifier sa signature                                      |
+| 5     | `express.json({ limit: '100kb' })`                                                                                                                                                 | Transforme le corps JSON en objet (`request.body`), refuse les envois géants                                             |
+| 6     | `cookieParser()`                                                                                                                                                                   | Remplit `request.cookies`                                                                                                |
+| 7     | Routes : `/api/health`, `/sitemap.xml`, `/api/docs`, `/api/auth`, `/api/users`, `/api/likes`, `/api/messages`, `/api/orders`, `/api/uploads`, `/uploads` (images), `/api/products` | Le travail demandé                                                                                                       |
+| 8     | `notFoundHandler`                                                                                                                                                                  | Aucune route ne correspond : 404                                                                                         |
+| 9     | `errorHandler`                                                                                                                                                                     | **Toujours en dernier** : transforme toute erreur en réponse JSON propre                                                 |
 
 Certaines routes ajoutent leurs propres middlewares :
 
@@ -377,16 +377,16 @@ Au démarrage, toutes les variables d'environnement sont **validées avec zod**.
 (ex : `JWT_SECRET` trop court, clé Stripe qui n'est pas une clé de test), l'API **refuse de démarrer** avec un
 message clair, au lieu de planter plus tard.
 
-| Variable (`back/.env`) | Rôle |
-| --- | --- |
-| `DATABASE_URL` | Adresse de la base PostgreSQL de développement |
-| `TEST_DATABASE_URL` | Base des tests automatiques (nom obligatoirement terminé par `_test`) |
-| `JWT_SECRET` | Clé secrète qui signe les jetons de connexion (32 caractères minimum) |
-| `FRONT_URL` | Adresse du front (CORS, redirections Stripe, sitemap) |
-| `SEED_DEMO_PASSWORD` | Mot de passe des comptes de démonstration |
-| `STRIPE_SECRET_KEY` | Clé secrète Stripe (uniquement `sk_test_...`) |
-| `STRIPE_WEBHOOK_SECRET` | Secret du webhook Stripe (facultatif en local) |
-| `PORT`, `NODE_ENV`, `UPLOAD_DIRECTORY` | Facultatifs (3000, development, `back/uploads/`) |
+| Variable (`back/.env`)                 | Rôle                                                                  |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| `DATABASE_URL`                         | Adresse de la base PostgreSQL de développement                        |
+| `TEST_DATABASE_URL`                    | Base des tests automatiques (nom obligatoirement terminé par `_test`) |
+| `JWT_SECRET`                           | Clé secrète qui signe les jetons de connexion (32 caractères minimum) |
+| `FRONT_URL`                            | Adresse du front (CORS, redirections Stripe, sitemap)                 |
+| `SEED_DEMO_PASSWORD`                   | Mot de passe des comptes de démonstration                             |
+| `STRIPE_SECRET_KEY`                    | Clé secrète Stripe (uniquement `sk_test_...`)                         |
+| `STRIPE_WEBHOOK_SECRET`                | Secret du webhook Stripe (facultatif en local)                        |
+| `PORT`, `NODE_ENV`, `UPLOAD_DIRECTORY` | Facultatifs (3000, development, `back/uploads/`)                      |
 
 ### Connexion à la base (`config/database.js`)
 
@@ -409,14 +409,14 @@ message clair, au lieu de planter plus tard.
 Les contrôleurs lancent une `HttpError(code, message)`, par exemple `throw new HttpError(404, 'Produit introuvable.')`.
 Le gestionnaire central traduit aussi les erreurs connues :
 
-| Erreur | Réponse |
-| --- | --- |
-| `HttpError` | Son code et son message |
-| Validation zod | 400 + le détail par champ |
-| multer (image trop lourde...) | 400 |
-| JSON mal formé | 400 |
-| Valeur déjà utilisée en base (email, pseudo) | 409 |
-| Toute autre erreur | **500** avec un message générique, et le détail **uniquement dans les logs** (jamais de SQL ni de pile d'appels envoyés au client) |
+| Erreur                                       | Réponse                                                                                                                            |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `HttpError`                                  | Son code et son message                                                                                                            |
+| Validation zod                               | 400 + le détail par champ                                                                                                          |
+| multer (image trop lourde...)                | 400                                                                                                                                |
+| JSON mal formé                               | 400                                                                                                                                |
+| Valeur déjà utilisée en base (email, pseudo) | 409                                                                                                                                |
+| Toute autre erreur                           | **500** avec un message générique, et le détail **uniquement dans les logs** (jamais de SQL ni de pile d'appels envoyés au client) |
 
 ### Journalisation (`config/logger.js`, `middlewares/requestLogger.js`)
 
@@ -468,18 +468,18 @@ Description **OpenAPI 3** de toutes les routes, affichée par Swagger sur **http
 
 PostgreSQL 17, schéma complet dans `back/database/schema.sql`.
 
-| Table | Contenu | Liens |
-| --- | --- | --- |
-| `users` | Comptes : pseudo, email, empreinte du mot de passe, photo, rôle (`user` / `admin`) | |
-| `licences` | Licences (One Piece, Naruto...) : nom affiché, nom **normalisé** (`UNIQUE`), statut `pending` / `approved` | |
-| `licence_aliases` | Synonymes d'une licence (« dbz » → Dragon Ball Z), enregistrés normalisés | licences |
-| `products` | Annonces : titre, description, prix, catégorie, caractéristiques, image, `sold_at` (date de vente) | `owner_id` → users, `licence_id` → licences |
-| `tags`, `product_tags` | Étiquettes libres et leur lien avec les annonces (relation plusieurs-à-plusieurs) | |
-| `likes` | Favoris : qui aime quelle annonce | users, products |
-| `messages` | Messagerie : expéditeur, destinataire, annonce concernée, contenu, lu / non lu | users, products |
-| `orders` | Commandes : acheteur, statut (`pending` / `paid`), total, frais de service, adresse, session Stripe | `buyer_id` → users |
-| `order_items` | Articles d'une commande : titre et prix **copiés à l'achat**, date d'expédition | orders, products |
-| vue `product_details` | Annonce + nom de la licence + pseudo du vendeur + liste des tags (évite de répéter ces jointures) | |
+| Table                  | Contenu                                                                                                    | Liens                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `users`                | Comptes : pseudo, email, empreinte du mot de passe, photo, rôle (`user` / `admin`)                         |                                             |
+| `licences`             | Licences (One Piece, Naruto...) : nom affiché, nom **normalisé** (`UNIQUE`), statut `pending` / `approved` |                                             |
+| `licence_aliases`      | Synonymes d'une licence (« dbz » → Dragon Ball Z), enregistrés normalisés                                  | licences                                    |
+| `products`             | Annonces : titre, description, prix, catégorie, caractéristiques, image, `sold_at` (date de vente)         | `owner_id` → users, `licence_id` → licences |
+| `tags`, `product_tags` | Étiquettes libres et leur lien avec les annonces (relation plusieurs-à-plusieurs)                          |                                             |
+| `likes`                | Favoris : qui aime quelle annonce                                                                          | users, products                             |
+| `messages`             | Messagerie : expéditeur, destinataire, annonce concernée, contenu, lu / non lu                             | users, products                             |
+| `orders`               | Commandes : acheteur, statut (`pending` / `paid`), total, frais de service, adresse, session Stripe        | `buyer_id` → users                          |
+| `order_items`          | Articles d'une commande : titre et prix **copiés à l'achat**, date d'expédition                            | orders, products                            |
+| vue `product_details`  | Annonce + nom de la licence + pseudo du vendeur + liste des tags (évite de répéter ces jointures)          |                                             |
 
 Les règles sont aussi vérifiées **par la base** : contraintes `CHECK` (prix positif, catégorie connue...),
 `UNIQUE` (email, pseudo), clés étrangères avec `ON DELETE CASCADE` ou `SET NULL` (ex : un compte supprimé
@@ -490,17 +490,17 @@ efface ses annonces, mais ses commandes sont gardées sans lien avec lui, pour l
 La liste complète, avec les paramètres et les réponses, est dans **Swagger** (http://localhost:3000/api/docs)
 et dans [`back/README.md`](../back/README.md). En résumé :
 
-| Ressource | Routes principales |
-| --- | --- |
-| Authentification | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` |
-| Comptes | `GET /api/users/:id`, `PATCH /api/users/me`, `DELETE /api/users/me` |
-| Annonces | `GET /api/products` (filtres, recherche, pagination), `GET/PUT/DELETE /api/products/:id`, `POST /api/products`, `GET /api/licences` |
-| Administration | `GET /api/admin/licences`, `PATCH /api/admin/licences/:id`, `POST /api/admin/licences/:id/merge`, `POST/DELETE /api/admin/licences/:id/aliases` (administrateurs uniquement) |
-| Favoris | `GET /api/likes`, `PUT/DELETE /api/likes/:productId` |
-| Messagerie | `GET /api/messages/received`, `/sent`, `/unread-count`, `POST /api/messages`, `PATCH /api/messages/:id/read` |
-| Commandes | `POST /api/orders`, `GET /api/orders`, `GET /api/orders/:id`, `GET /api/orders/sales`, `PATCH /api/orders/items/:id/shipped`, `POST /api/stripe/webhook` |
-| Images | `POST /api/uploads`, `GET /uploads/:fichier` |
-| Divers | `GET /api/health`, `GET /sitemap.xml`, `GET /api/docs` |
+| Ressource        | Routes principales                                                                                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentification | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`                                                                               |
+| Comptes          | `GET /api/users/:id`, `PATCH /api/users/me`, `DELETE /api/users/me`                                                                                                          |
+| Annonces         | `GET /api/products` (filtres, recherche, pagination), `GET/PUT/DELETE /api/products/:id`, `POST /api/products`, `GET /api/licences`                                          |
+| Administration   | `GET /api/admin/licences`, `PATCH /api/admin/licences/:id`, `POST /api/admin/licences/:id/merge`, `POST/DELETE /api/admin/licences/:id/aliases` (administrateurs uniquement) |
+| Favoris          | `GET /api/likes`, `PUT/DELETE /api/likes/:productId`                                                                                                                         |
+| Messagerie       | `GET /api/messages/received`, `/sent`, `/unread-count`, `POST /api/messages`, `PATCH /api/messages/:id/read`                                                                 |
+| Commandes        | `POST /api/orders`, `GET /api/orders`, `GET /api/orders/:id`, `GET /api/orders/sales`, `PATCH /api/orders/items/:id/shipped`, `POST /api/stripe/webhook`                     |
+| Images           | `POST /api/uploads`, `GET /uploads/:fichier`                                                                                                                                 |
+| Divers           | `GET /api/health`, `GET /sitemap.xml`, `GET /api/docs`                                                                                                                       |
 
 ## L'administration
 
@@ -526,30 +526,30 @@ et `requireAuth` relit le compte (donc son rôle) en base à chaque requête.
 
 Deux protections différentes, selon le besoin :
 
-| Mécanisme | Où | Effet |
-| --- | --- | --- |
+| Mécanisme                         | Où                                                                 | Effet                                                                                                                              |
+| --------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `requireAuth` puis `requireAdmin` | `routes/admin.routes.js` : `router.use(requireAuth, requireAdmin)` | Toutes les routes `/api/admin/...` : **401** si non connecté, **403** « Réservé aux administrateurs. » si connecté sans être admin |
-| `isOwnerOrAdmin(user, ownerId)` | `controllers/products.controller.js` | Modifier / supprimer une annonce : le **propriétaire** ou un **admin** (sinon 403) |
+| `isOwnerOrAdmin(user, ownerId)`   | `controllers/products.controller.js`                               | Modifier / supprimer une annonce : le **propriétaire** ou un **admin** (sinon 403)                                                 |
 
 `router.use(...)` place les deux middlewares **devant toutes les routes du routeur** : impossible d'oublier la
 protection en ajoutant une nouvelle route admin dans ce fichier.
 
 ### Les routes réservées aux administrateurs
 
-| Méthode | Route | Corps (JSON) | Rôle |
-| --- | --- | --- | --- |
-| GET | `/api/admin/licences` | — | Toutes les licences (**en attente d'abord**), avec leur nombre d'annonces et leurs synonymes |
-| PATCH | `/api/admin/licences/:id` | `{ "name": "One Piece" }` et/ou `{ "status": "approved" }` | **Renommer** (l'ancien nom devient un synonyme) et/ou **valider** une licence |
-| POST | `/api/admin/licences/:id/merge` | `{ "target_licence_id": 3 }` | **Fusionner** un doublon dans une autre licence : ses annonces y sont déplacées, son nom devient un synonyme, puis il est supprimé |
-| POST | `/api/admin/licences/:id/aliases` | `{ "alias": "DBZ" }` | **Ajouter un synonyme** (abréviation, traduction...) |
-| DELETE | `/api/admin/licences/:id/aliases/:alias` | — | **Supprimer un synonyme** |
+| Méthode | Route                                    | Corps (JSON)                                               | Rôle                                                                                                                               |
+| ------- | ---------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| GET     | `/api/admin/licences`                    | —                                                          | Toutes les licences (**en attente d'abord**), avec leur nombre d'annonces et leurs synonymes                                       |
+| PATCH   | `/api/admin/licences/:id`                | `{ "name": "One Piece" }` et/ou `{ "status": "approved" }` | **Renommer** (l'ancien nom devient un synonyme) et/ou **valider** une licence                                                      |
+| POST    | `/api/admin/licences/:id/merge`          | `{ "target_licence_id": 3 }`                               | **Fusionner** un doublon dans une autre licence : ses annonces y sont déplacées, son nom devient un synonyme, puis il est supprimé |
+| POST    | `/api/admin/licences/:id/aliases`        | `{ "alias": "DBZ" }`                                       | **Ajouter un synonyme** (abréviation, traduction...)                                                                               |
+| DELETE  | `/api/admin/licences/:id/aliases/:alias` | —                                                          | **Supprimer un synonyme**                                                                                                          |
 
 Et les routes ordinaires où l'admin a **plus de droits** qu'un utilisateur :
 
-| Méthode | Route | Ce que l'admin peut faire en plus |
-| --- | --- | --- |
-| PUT | `/api/products/:id` | Modifier l'annonce de **n'importe quel vendeur** (sauf une annonce vendue : 409 pour tout le monde) |
-| DELETE | `/api/products/:id` | Supprimer l'annonce de **n'importe quel vendeur** (modération d'une annonce interdite ou frauduleuse) |
+| Méthode | Route               | Ce que l'admin peut faire en plus                                                                     |
+| ------- | ------------------- | ----------------------------------------------------------------------------------------------------- |
+| PUT     | `/api/products/:id` | Modifier l'annonce de **n'importe quel vendeur** (sauf une annonce vendue : 409 pour tout le monde)   |
+| DELETE  | `/api/products/:id` | Supprimer l'annonce de **n'importe quel vendeur** (modération d'une annonce interdite ou frauduleuse) |
 
 Codes de réponse à connaître : **400** données invalides (zod), **404** licence ou synonyme introuvable,
 **409** conflit (le nouveau nom ou synonyme appartient déjà à une autre licence : il faut plutôt fusionner).
@@ -557,7 +557,7 @@ Codes de réponse à connaître : **400** données invalides (zod), **404** lice
 ### Côté interface
 
 - La page **`/admin/licences`** (fichier `pages/AdminLicences/AdminLicences.jsx`) regroupe toutes les actions sur les licences :
-  - section **« En attente de validation »** : boutons *Valider*, *Renommer*, *Fusionner* ;
+  - section **« En attente de validation »** : boutons _Valider_, _Renommer_, _Fusionner_ ;
   - section **« Licences validées »** : les synonymes sous forme de puces (supprimables), plus un champ pour en ajouter un.
 - **Lien « MODÉRATION » dans la barre de navigation**, affiché seulement si `currentUser.role === 'admin'`
   (`NavBar.jsx`). Cacher ou montrer un lien **n'est pas une sécurité** : la vraie barrière, c'est `requireAdmin`
@@ -605,26 +605,26 @@ renommage, fusion, synonymes) et `back/tests/products.test.js` (« un administra
 
 À lancer dans le dossier `back/` :
 
-| Commande | Rôle |
-| --- | --- |
-| `npm install` | Installe les dépendances |
-| `npm run dev` | Lance l'API sur **http://localhost:3000**, redémarre à chaque modification |
-| `npm start` | Lance l'API en production (variables d'environnement fournies par le serveur) |
-| `npm run db:reset` | ⚠️ **Efface** la base de dev, recrée les tables et insère les données de démo |
-| `npm test` | Lance les tests (sur `bazardim_test`, jamais sur la base de dev) |
-| `npm run test:coverage` | Tests + rapport de couverture (`coverage/index.html`), échoue sous 50 % |
-| `npm run lint` | Analyse statique (ESLint) |
-| `npm run format` / `npm run format:check` | Formatage (Prettier) |
-| `stripe listen --forward-to localhost:3000/api/stripe/webhook` | (Stripe CLI) recevoir les webhooks Stripe en local |
+| Commande                                                       | Rôle                                                                          |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `npm install`                                                  | Installe les dépendances                                                      |
+| `npm run dev`                                                  | Lance l'API sur **http://localhost:3000**, redémarre à chaque modification    |
+| `npm start`                                                    | Lance l'API en production (variables d'environnement fournies par le serveur) |
+| `npm run db:reset`                                             | ⚠️ **Efface** la base de dev, recrée les tables et insère les données de démo |
+| `npm test`                                                     | Lance les tests (sur `bazardim_test`, jamais sur la base de dev)              |
+| `npm run test:coverage`                                        | Tests + rapport de couverture (`coverage/index.html`), échoue sous 50 %       |
+| `npm run lint`                                                 | Analyse statique (ESLint)                                                     |
+| `npm run format` / `npm run format:check`                      | Formatage (Prettier)                                                          |
+| `stripe listen --forward-to localhost:3000/api/stripe/webhook` | (Stripe CLI) recevoir les webhooks Stripe en local                            |
 
 À lancer depuis la **racine** du projet :
 
-| Commande | Rôle |
-| --- | --- |
-| `./scripts/backup-database.sh` | Sauvegarde la base dans `backups/` (7 dernières gardées) |
-| `./scripts/restore-database.sh backups/<fichier>.dump essai` | Restaure dans une base d'essai pour vérifier une sauvegarde |
-| `./scripts/restore-database.sh backups/<fichier>.dump` | ⚠️ Remplace la base de dev (confirmation « RESTAURER » demandée) |
-| `node scripts/update-todo-progress.mjs` | Met à jour les barres de progression de `todo.md` |
+| Commande                                                     | Rôle                                                             |
+| ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `./scripts/backup-database.sh`                               | Sauvegarde la base dans `backups/` (7 dernières gardées)         |
+| `./scripts/restore-database.sh backups/<fichier>.dump essai` | Restaure dans une base d'essai pour vérifier une sauvegarde      |
+| `./scripts/restore-database.sh backups/<fichier>.dump`       | ⚠️ Remplace la base de dev (confirmation « RESTAURER » demandée) |
+| `node scripts/update-todo-progress.mjs`                      | Met à jour les barres de progression de `todo.md`                |
 
 ---
 
@@ -669,23 +669,23 @@ npm run dev            # → http://localhost:5173
 
 ### Ce que contient `docker-compose.yml`
 
-| Service | Image | Port | Rôle |
-| --- | --- | --- | --- |
-| `database` | `postgres:17-alpine` | `127.0.0.1:5432` (joignable uniquement depuis ce Mac) | La base de données. Les données sont gardées dans le **volume** `database_data` : elles survivent à l'arrêt du conteneur. |
-| `api` (optionnel) | construite avec `back/Dockerfile` | `127.0.0.1:3000` | L'API en conteneur, comme en production. Ne démarre qu'avec `--profile api`. |
+| Service           | Image                             | Port                                                  | Rôle                                                                                                                      |
+| ----------------- | --------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `database`        | `postgres:17-alpine`              | `127.0.0.1:5432` (joignable uniquement depuis ce Mac) | La base de données. Les données sont gardées dans le **volume** `database_data` : elles survivent à l'arrêt du conteneur. |
+| `api` (optionnel) | construite avec `back/Dockerfile` | `127.0.0.1:3000`                                      | L'API en conteneur, comme en production. Ne démarre qu'avec `--profile api`.                                              |
 
 ### Commandes Docker utiles
 
-| Commande | Rôle |
-| --- | --- |
-| `docker compose up -d` | Démarre la base en arrière-plan |
-| `docker compose ps` | État des conteneurs (`healthy` = la base est prête) |
-| `docker compose logs -f database` | Journal de PostgreSQL en direct (Ctrl + C pour quitter) |
-| `docker compose stop` | Arrête la base (les données sont gardées) |
-| `docker compose down` | Arrête et supprime le conteneur (les données restent dans le volume) |
-| `docker compose down -v` | ⚠️ Arrête **et supprime les données** (le volume) : repartir de zéro |
+| Commande                                     | Rôle                                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `docker compose up -d`                       | Démarre la base en arrière-plan                                                       |
+| `docker compose ps`                          | État des conteneurs (`healthy` = la base est prête)                                   |
+| `docker compose logs -f database`            | Journal de PostgreSQL en direct (Ctrl + C pour quitter)                               |
+| `docker compose stop`                        | Arrête la base (les données sont gardées)                                             |
+| `docker compose down`                        | Arrête et supprime le conteneur (les données restent dans le volume)                  |
+| `docker compose down -v`                     | ⚠️ Arrête **et supprime les données** (le volume) : repartir de zéro                  |
 | `docker compose --profile api up -d --build` | Démarre aussi l'API dans un conteneur (arrêter d'abord `npm run dev`, même port 3000) |
-| `docker compose logs -f api` | Journal de l'API en conteneur |
+| `docker compose logs -f api`                 | Journal de l'API en conteneur                                                         |
 
 **Le Dockerfile de l'API** : image Node.js 22 Alpine (légère), dépendances de production seulement
 (`npm ci --omit=dev`), l'API tourne avec l'utilisateur `node` (**pas en administrateur**), Docker vérifie
@@ -720,14 +720,14 @@ docker exec -it bazardim_database psql -U bazardim -d bazardim
 
 **Commandes `psql` utiles** (elles commencent par une barre oblique inversée) :
 
-| Commande | Rôle |
-| --- | --- |
-| `\dt` | Liste des tables |
-| `\d users` | Structure d'une table : colonnes, types, contraintes, index |
-| `\dv` | Liste des vues (`product_details`) |
-| `\x` | Affichage vertical, plus lisible pour les lignes longues (à nouveau `\x` pour revenir) |
-| `\l` | Liste des bases (`bazardim`, `bazardim_test`) |
-| `\q` | Quitter |
+| Commande   | Rôle                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------- |
+| `\dt`      | Liste des tables                                                                       |
+| `\d users` | Structure d'une table : colonnes, types, contraintes, index                            |
+| `\dv`      | Liste des vues (`product_details`)                                                     |
+| `\x`       | Affichage vertical, plus lisible pour les lignes longues (à nouveau `\x` pour revenir) |
+| `\l`       | Liste des bases (`bazardim`, `bazardim_test`)                                          |
+| `\q`       | Quitter                                                                                |
 
 Chaque requête SQL se termine par un **point-virgule**.
 
@@ -776,12 +776,12 @@ et fais une sauvegarde avant toute manipulation (`./scripts/backup-database.sh`)
 Pour parcourir les tables à la souris : **DBeaver** (gratuit), **pgAdmin** (gratuit), **TablePlus**, ou l'extension
 **PostgreSQL** de Microsoft dans VS Code. Paramètres de connexion :
 
-| Paramètre | Valeur |
-| --- | --- |
-| Hôte | `localhost` |
-| Port | `5432` |
-| Base | `bazardim` (ou `bazardim_test`) |
-| Utilisateur | `bazardim` |
+| Paramètre    | Valeur                                                                        |
+| ------------ | ----------------------------------------------------------------------------- |
+| Hôte         | `localhost`                                                                   |
+| Port         | `5432`                                                                        |
+| Base         | `bazardim` (ou `bazardim_test`)                                               |
+| Utilisateur  | `bazardim`                                                                    |
 | Mot de passe | la valeur de `POSTGRES_PASSWORD` dans le fichier `.env` à la racine du projet |
 
 La base n'est joignable que depuis ton ordinateur (`127.0.0.1` dans `docker-compose.yml`), pas depuis le réseau Wi-Fi.
@@ -790,12 +790,12 @@ La base n'est joignable que depuis ton ordinateur (`127.0.0.1` dans `docker-comp
 
 # Partie commune : qualité et CI
 
-| Outil | Rôle | Commande |
-| --- | --- | --- |
-| **ESLint** | Analyse statique (front et back) | `npm run lint` |
-| **Prettier** | Formatage du code | `npm run format` |
-| **Vitest** | Tests + couverture ≥ 50 % | `npm run test:coverage` |
-| **npm audit** | Vérifie qu'aucune dépendance n'a de faille connue | `npm audit` |
+| Outil              | Rôle                                                                         | Commande                   |
+| ------------------ | ---------------------------------------------------------------------------- | -------------------------- |
+| **ESLint**         | Analyse statique (front et back)                                             | `npm run lint`             |
+| **Prettier**       | Formatage du code                                                            | `npm run format`           |
+| **Vitest**         | Tests + couverture ≥ 50 %                                                    | `npm run test:coverage`    |
+| **npm audit**      | Vérifie qu'aucune dépendance n'a de faille connue                            | `npm audit`                |
 | **GitHub Actions** | **Intégration continue** : à chaque push, GitHub relance tout ce qui précède | `.github/workflows/ci.yml` |
 
 La CI a deux jobs :
@@ -807,9 +807,9 @@ Si une étape échoue, le commit est marqué en rouge sur GitHub.
 
 **Les autres documents du projet**
 
-| Document | Contenu |
-| --- | --- |
-| [`README.md`](../README.md) | Démarrage rapide, liens utiles, sauvegardes |
-| [`front/README.md`](../front/README.md), [`back/README.md`](../back/README.md) | Détails techniques de chaque partie, liste des routes |
-| [`docs/plan-de-tests.md`](plan-de-tests.md) | Plan de tests : scénario → résultat attendu → fichier de test |
-| [`todo.md`](../todo.md) | Avancement par rapport à la grille de la certification |
+| Document                                                                       | Contenu                                                       |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| [`README.md`](../README.md)                                                    | Démarrage rapide, liens utiles, sauvegardes                   |
+| [`front/README.md`](../front/README.md), [`back/README.md`](../back/README.md) | Détails techniques de chaque partie, liste des routes         |
+| [`docs/plan-de-tests.md`](plan-de-tests.md)                                    | Plan de tests : scénario → résultat attendu → fichier de test |
+| [`todo.md`](../todo.md)                                                        | Avancement par rapport à la grille de la certification        |

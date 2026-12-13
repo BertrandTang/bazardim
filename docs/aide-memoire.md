@@ -49,13 +49,13 @@ docker exec -it bazardim_database psql -U bazardim -d bazardim    # 🖥️ base
 
 ### Avec un logiciel graphique (TablePlus, DBeaver, extension PostgreSQL de VS Code)
 
-| | Développement | Production |
-| --- | --- | --- |
-| Préparation | Docker Desktop lancé | 🖥️ `ssh -N -L 15432:localhost:5432 bazardim` (terminal laissé ouvert) |
-| Hôte | `localhost` | `localhost` |
-| Port | `5432` | `15432` |
-| Utilisateur / base | `bazardim` / `bazardim` | `bazardim` / `bazardim` |
-| Mot de passe | `POSTGRES_PASSWORD` du `.env` racine du Mac | 🖥️ `ssh bazardim 'grep POSTGRES_PASSWORD ~/bazardim/.env'` |
+|                    | Développement                               | Production                                                            |
+| ------------------ | ------------------------------------------- | --------------------------------------------------------------------- |
+| Préparation        | Docker Desktop lancé                        | 🖥️ `ssh -N -L 15432:localhost:5432 bazardim` (terminal laissé ouvert) |
+| Hôte               | `localhost`                                 | `localhost`                                                           |
+| Port               | `5432`                                      | `15432`                                                               |
+| Utilisateur / base | `bazardim` / `bazardim`                     | `bazardim` / `bazardim`                                               |
+| Mot de passe       | `POSTGRES_PASSWORD` du `.env` racine du Mac | 🖥️ `ssh bazardim 'grep POSTGRES_PASSWORD ~/bazardim/.env'`            |
 
 ### Commandes utiles dans psql
 
@@ -121,20 +121,20 @@ npm run db:reset                           # 🖥️ dans back/ : base de dével
 stripe listen --forward-to localhost:3000/api/stripe/webhook   # 🖥️ webhook Stripe en local (facultatif)
 ```
 
-| Adresse | Contenu |
-| --- | --- |
-| https://bazardim.fr | Le site en production |
+| Adresse                            | Contenu                                 |
+| ---------------------------------- | --------------------------------------- |
+| https://bazardim.fr                | Le site en production                   |
 | https://bazardim.fr/admin/licences | Modération (compte `admin@example.com`) |
-| https://bazardim.fr/api/docs | Documentation de l'API (Swagger) |
-| http://localhost:5173 | Le site en développement |
-| http://localhost:3000/api/docs | Swagger en développement |
+| https://bazardim.fr/api/docs       | Documentation de l'API (Swagger)        |
+| http://localhost:5173              | Le site en développement                |
+| http://localhost:3000/api/docs     | Swagger en développement                |
 
 ## Dépannage rapide
 
-| Symptôme | À regarder |
-| --- | --- |
-| Le site ne répond plus | 🌐 `docker compose --profile prod ps`, puis `logs web` |
-| « Erreur interne du serveur » | 🌐 `docker compose --profile prod logs --tail 100 api` |
-| L'API redémarre en boucle | 🌐 `logs api` : souvent une variable de `back/.env` invalide (message « Configuration invalide ») |
-| Une commande payée reste « en attente » | Stripe → Webhooks → la destination : les livraisons sont-elles en échec ? |
-| Images ou pages étranges en local | Un autre conteneur occupe le port 5173 : `docker ps` |
+| Symptôme                                | À regarder                                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Le site ne répond plus                  | 🌐 `docker compose --profile prod ps`, puis `logs web`                                            |
+| « Erreur interne du serveur »           | 🌐 `docker compose --profile prod logs --tail 100 api`                                            |
+| L'API redémarre en boucle               | 🌐 `logs api` : souvent une variable de `back/.env` invalide (message « Configuration invalide ») |
+| Une commande payée reste « en attente » | Stripe → Webhooks → la destination : les livraisons sont-elles en échec ?                         |
+| Images ou pages étranges en local       | Un autre conteneur occupe le port 5173 : `docker ps`                                              |

@@ -3,14 +3,15 @@
 Projet fil rouge : **Bazardim**, marketplace de figurines entre collectionneurs.
 
 <!-- progression:debut -->
+
 **Progression globale : `█████████████████░░░` 84 % (70 / 83 tâches)**
 
-| Partie | Progression | Tâches |
-| --- | --- | --- |
-| Bloc 2 — Front-end | `████████████████░░░░` 78 % | 28 / 36 |
-| Bloc 3 — Back-end | `███████████████████░` 95 % | 36 / 38 |
-| RGPD dans l'application | `████████████████░░░░` 80 % | 4 / 5 |
-| Hygiène du projet et Git | `██████████░░░░░░░░░░` 50 % | 2 / 4 |
+| Partie                   | Progression                 | Tâches  |
+| ------------------------ | --------------------------- | ------- |
+| Bloc 2 — Front-end       | `████████████████░░░░` 78 % | 28 / 36 |
+| Bloc 3 — Back-end        | `███████████████████░` 95 % | 36 / 38 |
+| RGPD dans l'application  | `████████████████░░░░` 80 % | 4 / 5   |
+| Hygiène du projet et Git | `██████████░░░░░░░░░░` 50 % | 2 / 4   |
 
 **Hors progression** (suivi à part, voir en bas du fichier) :
 
@@ -23,13 +24,13 @@ _Après avoir coché des cases : `node scripts/update-todo-progress.mjs`_
 
 ## État des lieux (23/11/2026)
 
-| Partie | État |
-| --- | --- |
-| Front-end (React) | ✅ Branché sur l'API : catalogue, filtres, recherche, fiche produit, panier (frais de service compris), favoris, vente / modification / suppression d'annonce, profil, inscription / connexion, messagerie, pages légales. Responsive mobile. |
-| Back-end | ✅ API REST Express + PostgreSQL (Docker) : authentification, comptes, annonces, favoris, messagerie, commandes et paiement Stripe (mode test), frais de service, sitemap. Documentation Swagger sur `/api/docs`. Dockerfile. |
-| Tests | ✅ Back : 77 tests, 97 % de couverture. ✅ Front : 103 tests, 90 % de couverture. Plan de tests : [docs/plan-de-tests.md](docs/plan-de-tests.md). |
-| CI / industrialisation | ✅ GitHub Actions : lint, formatage (Prettier), audit, tests avec couverture et build, front et back. |
-| Dossier écrit | ❌ À rédiger : voir la partie « Dossier écrit » en bas de ce fichier (hors progression). |
+| Partie                 | État                                                                                                                                                                                                                                          |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Front-end (React)      | ✅ Branché sur l'API : catalogue, filtres, recherche, fiche produit, panier (frais de service compris), favoris, vente / modification / suppression d'annonce, profil, inscription / connexion, messagerie, pages légales. Responsive mobile. |
+| Back-end               | ✅ API REST Express + PostgreSQL (Docker) : authentification, comptes, annonces, favoris, messagerie, commandes et paiement Stripe (mode test), frais de service, sitemap. Documentation Swagger sur `/api/docs`. Dockerfile.                 |
+| Tests                  | ✅ Back : 77 tests, 97 % de couverture. ✅ Front : 103 tests, 90 % de couverture. Plan de tests : [docs/plan-de-tests.md](docs/plan-de-tests.md).                                                                                             |
+| CI / industrialisation | ✅ GitHub Actions : lint, formatage (Prettier), audit, tests avec couverture et build, front et back.                                                                                                                                         |
+| Dossier écrit          | ❌ À rédiger : voir la partie « Dossier écrit » en bas de ce fichier (hors progression).                                                                                                                                                      |
 
 Périmètre fonctionnel retenu : comptes, annonces (création, modification, suppression), recherche et filtres,
 favoris, panier, messagerie simple (boîte de réception, sans discussion en direct), commande et paiement.
@@ -54,7 +55,7 @@ favoris, panier, messagerie simple (boîte de réception, sans discussion en dir
 - [x] Navigation au clavier testée automatiquement (menus, lien d'évitement, formulaires).
 - [x] **Responsive mobile** : toutes les pages vérifiées à 320 px, 375 px et 1280 px de large, sans défilement horizontal.
 - [ ] Audit d'accessibilité (Lighthouse, **axe DevTools** ou **WAVE**) : viser 0 erreur bloquante et corriger ce qui ressort. Commande (dans `front/`, après `npm run build && npm run preview`) :
-  `npx lighthouse http://localhost:4173 --view --only-categories=performance,accessibility,best-practices,seo`
+      `npx lighthouse http://localhost:4173 --view --only-categories=performance,accessibility,best-practices,seo`
 - [ ] Tester avec un lecteur d'écran (VoiceOver sur Mac : Cmd + F5).
 - [ ] Vérifier que **tous les cas d'utilisation** du dossier de conception sont implémentés (une fois le diagramme de cas d'utilisation dessiné).
 
