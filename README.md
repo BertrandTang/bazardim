@@ -25,13 +25,13 @@ soit son orthographe (« One Piece », « one-piece » ou « ONE PIECE », c'est
 
 ## Sous le capot
 
-| | |
-| --- | --- |
-| **Front-end** ([`front/`](front/)) | React 19, Vite, Material UI, React Router |
-| **Back-end** ([`back/`](back/)) | Node.js 22, Express 5, API REST documentée avec Swagger |
-| **Base de données** | PostgreSQL 17, dans Docker |
-| **Paiement** | Stripe Checkout et webhook signé |
-| **Qualité** | Vitest, ESLint, Prettier, intégration continue avec GitHub Actions |
+|                                    |                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------ |
+| **Front-end** ([`front/`](front/)) | React 19, Vite, Material UI, React Router                          |
+| **Back-end** ([`back/`](back/))    | Node.js 22, Express 5, API REST documentée avec Swagger            |
+| **Base de données**                | PostgreSQL 17, dans Docker                                         |
+| **Paiement**                       | Stripe Checkout et webhook signé                                   |
+| **Qualité**                        | Vitest, ESLint, Prettier, intégration continue avec GitHub Actions |
 
 Chaque dossier a son propre README, et [`docs/presentation.md`](docs/presentation.md) raconte
 le projet en détail : architecture, dépendances, base de données, Docker.
@@ -79,13 +79,13 @@ Utilisez la carte `4242 4242 4242 4242`, n'importe quelle date future et n'impor
 
 ## Les adresses utiles
 
-| Adresse | Ce qu'on y trouve |
-| --- | --- |
-| [localhost:5173](http://localhost:5173) | Le site |
+| Adresse                                                               | Ce qu'on y trouve                                                                |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [localhost:5173](http://localhost:5173)                               | Le site                                                                          |
 | [localhost:5173/admin/licences](http://localhost:5173/admin/licences) | L'espace de modération (lien « MODÉRATION » une fois connecté en administrateur) |
-| [localhost:3000/api/docs](http://localhost:3000/api/docs) | La documentation de l'API, où l'on peut essayer chaque route |
-| [localhost:3000/api/health](http://localhost:3000/api/health) | L'état de l'API et de la base |
-| [localhost:5173/sitemap.xml](http://localhost:5173/sitemap.xml) | Le plan du site pour les moteurs de recherche |
+| [localhost:3000/api/docs](http://localhost:3000/api/docs)             | La documentation de l'API, où l'on peut essayer chaque route                     |
+| [localhost:3000/api/health](http://localhost:3000/api/health)         | L'état de l'API et de la base                                                    |
+| [localhost:5173/sitemap.xml](http://localhost:5173/sitemap.xml)       | Le plan du site pour les moteurs de recherche                                    |
 
 ## Sauvegarder la base
 
