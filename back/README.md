@@ -169,7 +169,7 @@ Toutes les réponses sont en JSON. En cas d'erreur : `{ "error": "message" }` (+
 | GET 🔒    | `/api/orders`                            | Mes commandes payées (avec leurs articles)                                                                   |
 | GET 🔒    | `/api/orders/sales`                      | Mes ventes : acheteur, adresse de livraison, date de paiement et d'expédition de chaque annonce vendue       |
 | PATCH 🔒  | `/api/orders/items/:id/shipped`          | Marquer un article vendu comme expédié (vendeur de l'annonce, commande payée, une seule fois)                |
-| GET 🔒    | `/api/orders/:id`                        | Une de mes commandes (`:id` = identifiant public UUID ; vérifie le paiement auprès de Stripe si en attente)   |
+| GET 🔒    | `/api/orders/:id`                        | Une de mes commandes (`:id` = identifiant public UUID ; vérifie le paiement auprès de Stripe si en attente)  |
 | POST      | `/api/stripe/webhook`                    | Réservée à Stripe (signature vérifiée) : confirme un paiement                                                |
 | GET 👑    | `/api/admin/licences`                    | Toutes les licences (en attente d'abord), nombre d'annonces, synonymes                                       |
 | PATCH 👑  | `/api/admin/licences/:id`                | Renommer (`name`, l'ancien nom devient un synonyme) et/ou valider (`status: "approved"`)                     |
