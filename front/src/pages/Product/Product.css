@@ -38,6 +38,8 @@
   color: #444;
   line-height: 1.6;
   font-family: monospace;
+  /* Garde les retours à la ligne tapés par le vendeur (sinon le navigateur les remplace par des espaces). */
+  white-space: pre-line;
 }
 
 /* Liste de caractéristiques sur 2 colonnes (dl = liste de définitions : dt = intitulé, dd = valeur) */

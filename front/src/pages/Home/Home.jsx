@@ -1,8 +1,10 @@
 import { useSearchParams } from 'react-router-dom';
 import PageMetadata from '../../components/PageMetadata/PageMetadata.jsx';
 import ProductCard from '../../components/ProductCard/ProductCard.jsx';
+import ProductFilters from '../../components/ProductFilters/ProductFilters.jsx';
 import { useProducts } from '../../context/ProductsContext.jsx';
 import { CATEGORIES } from '../../data/categories.js';
+import { applyProductFilters } from '../../utils/productFilters.js';
 import './Home.css';
 
 /** Regroupe en un seul texte (en minuscules) tous les champs d'un produit sur lesquels on peut chercher. */
@@ -25,7 +27,8 @@ function getSearchableText(product) {
  * Liste des produits, filtrée selon :
  * - la catégorie (prop `category`, fournie par la route, ex : /figurines) ;
  * - la licence (paramètre d'URL ?licence=One%20Piece) ;
- * - la recherche (paramètre d'URL ?q=luffy).
+ * - la recherche (paramètre d'URL ?q=luffy) ;
+ * - le fabricant, le prix et l'ordre de tri choisis dans la barre de filtres (voir ProductFilters).
  */
 export default function Home({ category }) {
   // Seules les annonces encore en vente sont proposées.
@@ -38,12 +41,14 @@ export default function Home({ category }) {
 
   // Pas besoin de useState : la liste filtrée est recalculée à chaque affichage
   // à partir des produits et de l'URL.
-  const filteredProducts = availableProducts.filter((product) => {
+  const pageProducts = availableProducts.filter((product) => {
     const matchesCategory = !category || product.category === category;
     const matchesLicence = !licenceFilter || product.licence_name === licenceFilter;
     const matchesSearch = !searchText || getSearchableText(product).includes(searchText);
     return matchesCategory && matchesLicence && matchesSearch;
   });
+  // Puis les filtres de la barre (fabricant, prix) et le tri.
+  const filteredProducts = applyProductFilters(pageProducts, searchParams);
 
   // Titre principal de la page (<h1>), important pour le référencement et les lecteurs d'écran.
   const categoryLabel = CATEGORIES.find((categoryItem) => categoryItem.value === category)?.label;
@@ -67,6 +72,9 @@ export default function Home({ category }) {
           {filteredProducts.length} résultat(s) pour « {rawSearchText} »
         </p>
       )}
+
+      {/* Les fabricants proposés sont ceux des annonces de la page (catégorie, licence, recherche). */}
+      {!isLoading && !loadingError && <ProductFilters products={pageProducts} />}
 
       {isLoading && <p className="home-empty">Chargement des produits…</p>}
       {loadingError && (

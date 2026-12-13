@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLikes } from '../../context/LikesContext.jsx';
 import { formatDate } from '../../utils/formatDate.js';
-import { formatPrice, getImageObjectPosition, getProductImage } from '../../utils/productHelpers.js';
+import { formatPrice, getImageObjectPosition, getLabelUrl, getProductImage } from '../../utils/productHelpers.js';
 import AddToCartButton from '../AddToCartButton/AddToCartButton.jsx';
 import SellerLink from '../SellerLink/SellerLink.jsx';
 import './ProductCard.css';
@@ -80,12 +80,19 @@ export default function ProductCard({ product, onEdit, onDelete, sale, onShip })
         <Link to={productUrl}>{product.title}</Link>
       </h2>
 
+      {/* Catégorie, licence et personnage mènent aux annonces semblables ; les tags restent regroupés. */}
       <div className="product-tags">
-        {labels.map((label) => (
-          <span key={label.type} className={`product-tag ${label.type}`}>
-            {label.text}
-          </span>
-        ))}
+        {labels.map((label) =>
+          label.type === 'custom' ? (
+            <span key={label.type} className="product-tag custom">
+              {label.text}
+            </span>
+          ) : (
+            <Link key={label.type} to={getLabelUrl(label.type, label.text)} className={`product-tag ${label.type}`}>
+              {label.text}
+            </Link>
+          ),
+        )}
       </div>
 
       <p className="product-description">{product.description}</p>

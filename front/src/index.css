@@ -144,6 +144,12 @@ button {
   background: var(--color-primary);
 }
 
+/* Étiquette cliquable (lien) : texte blanc même au survol, légèrement plus claire. */
+a.product-tag:hover {
+  color: #fff;
+  filter: brightness(1.2);
+}
+
 .product-tag.category {
   background: #9333ea;
 }

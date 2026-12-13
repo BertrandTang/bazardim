@@ -9,7 +9,7 @@ import SellerLink from '../../components/SellerLink/SellerLink.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useProducts } from '../../context/ProductsContext.jsx';
 import { sendMessage } from '../../services/api.js';
-import { formatPrice, getImageObjectPosition, getProductImage } from '../../utils/productHelpers.js';
+import { formatPrice, getImageObjectPosition, getLabelUrl, getProductImage } from '../../utils/productHelpers.js';
 import './Product.css';
 
 /** Transforme la taille du produit en texte lisible : "18 cm • 25 cm • 1/8". */
@@ -103,7 +103,7 @@ export default function Product() {
     try {
       await deleteProduct(product.id);
       // Le vendeur retourne à ses annonces ; l'administrateur, à l'accueil.
-      navigate(isOwner ? '/profile' : '/');
+      navigate(isOwner ? '/profile/my-products' : '/');
     } catch (error) {
       setDeleteError(error.message);
     }
@@ -113,6 +113,14 @@ export default function Product() {
   async function handleContactSeller(content) {
     await sendMessage({ recipient_id: product.owner_id, product_id: product.id, content });
   }
+
+  // Étiquettes colorées sous le vendeur (on ignore celles qui sont vides) : un tag par étiquette.
+  const labels = [
+    { text: product.category, type: 'category' },
+    { text: product.licence_name, type: 'licence' },
+    { text: product.character_name, type: 'character' },
+    ...(product.tags ?? []).map((tag) => ({ text: tag, type: 'custom' })),
+  ].filter((label) => label.text);
 
   // Caractéristiques affichées sous la description ("N/C" = non communiqué).
   const specifications = [
@@ -153,14 +161,16 @@ export default function Product() {
 
         <SellerLink userId={product.owner_id} username={product.owner_username} />
 
+        {/* Chaque étiquette est un lien vers les annonces semblables (même catégorie, licence, personnage ou tag). */}
         <div className="product-tags">
-          {product.category && <span className="product-tag category">{product.category}</span>}
-          {product.licence_name && <span className="product-tag licence">{product.licence_name}</span>}
-          {product.character_name && <span className="product-tag character">{product.character_name}</span>}
-          {product.tags?.map((tag) => (
-            <span key={tag} className="product-tag custom">
-              {tag}
-            </span>
+          {labels.map((label) => (
+            <Link
+              key={`${label.type}-${label.text}`}
+              to={getLabelUrl(label.type, label.text)}
+              className={`product-tag ${label.type}`}
+            >
+              {label.text}
+            </Link>
           ))}
         </div>
 
