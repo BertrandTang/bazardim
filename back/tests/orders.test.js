@@ -168,18 +168,23 @@ describe('Commandes et paiement Stripe', () => {
     expect(orders.body).toEqual([]);
   });
 
-  it('confirme le paiement en interrogeant Stripe à l’affichage de la commande', async () => {
+  it('confirme le paiement en interrogeant Stripe ; « Mes commandes » ne liste que les commandes payées', async () => {
     const context = await createSellerAndBuyer();
     const { order_id: orderId } = (await placeOrder(context)).body;
 
     stripe.checkout.sessions.retrieve.mockResolvedValue({ payment_status: 'unpaid' });
     expect((await context.buyer.agent.get(`/api/orders/${orderId}`)).body.status).toBe('pending');
+    // Paiement abandonné : la commande n'apparaît pas dans « Mes commandes ».
+    expect((await context.buyer.agent.get('/api/orders').expect(200)).body).toEqual([]);
 
     stripe.checkout.sessions.retrieve.mockResolvedValue({ payment_status: 'paid' });
     const order = await context.buyer.agent.get(`/api/orders/${orderId}`).expect(200);
     expect(order.body.status).toBe('paid');
     expect(order.body.paid_at).not.toBeNull();
     expect(stripe.checkout.sessions.retrieve).toHaveBeenCalledWith('cs_test_123');
+    // Une fois payée, elle y apparaît.
+    const orders = await context.buyer.agent.get('/api/orders').expect(200);
+    expect(orders.body.map((paidOrder) => paidOrder.id)).toEqual([orderId]);
   });
 
   it('marque les annonces comme vendues une fois payées, et refuse ensuite de les commander', async () => {
@@ -272,6 +277,8 @@ describe('Commandes et paiement Stripe', () => {
   it('une commande n’est visible que par son acheteur', async () => {
     const context = await createSellerAndBuyer();
     const { order_id: orderId } = (await placeOrder(context)).body;
+    stripe.checkout.sessions.retrieve.mockResolvedValue({ payment_status: 'paid' });
+    await context.buyer.agent.get(`/api/orders/${orderId}`).expect(200);
 
     await context.seller.agent.get(`/api/orders/${orderId}`).expect(404);
     expect((await context.seller.agent.get('/api/orders')).body).toEqual([]);

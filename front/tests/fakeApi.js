@@ -410,9 +410,10 @@ export async function createOrder({
   return { order_id: order.id, checkout_url: `https://checkout.stripe.com/c/pay/fausse-session-${order.id}` };
 }
 
+/** Comme l'API : seules les commandes payées sont listées. */
 export async function fetchOrders() {
   const user = getLoggedInUser();
-  return structuredClone(database.orders.filter((order) => order.buyer_id === user.id));
+  return structuredClone(database.orders.filter((order) => order.buyer_id === user.id && order.status === 'paid'));
 }
 
 /** Ventes : pour chaque annonce de l'utilisateur dans une commande payée, l'acheteur. */
