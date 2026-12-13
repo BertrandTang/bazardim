@@ -115,6 +115,7 @@ a aussi été vérifié une fois dans un vrai navigateur, avec l'API et le front
 | Licences (admin) | Ajouter / supprimer un synonyme, doublons | 201 puis rangement automatique ; 409 si déjà utilisé (nom ou synonyme) ; 204 puis 404 | `licences.test.js` |
 | Titre automatique | Annonce avec un titre envoyé, sans édition, personnage seul ; modification ; sans personnage | Titre envoyé ignoré, « Type – Personnage – Édition / Fabricant » ; recalculé à la modification ; 400 « Le personnage est obligatoire. » | `products.test.js` |
 | Session | Sans cookie, jeton falsifié, après déconnexion | `GET /api/auth/me` renvoie `null` (un visiteur n'est pas une erreur) ; une route protégée répond 401 | `auth.test.js` |
+| Session | Jeton créé avant le compte (ancien compte du même numéro, base réinitialisée) | `null`, puis 401 « Session expirée » : le nouveau compte reste protégé | `auth.test.js` |
 | Produits | Créer une annonce | 201, appartient à l'utilisateur connecté | `products.test.js` |
 | Produits | Prix négatif, catégorie inconnue, image `javascript:` | 400 | `products.test.js` |
 | Produits | Filtres catégorie, licence, recherche, vendeur, pagination | Seuls les bons produits | `products.test.js` |
