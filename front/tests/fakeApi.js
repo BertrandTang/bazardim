@@ -5,6 +5,7 @@
 // mais elles lisent et modifient des données gardées en mémoire (copiées de fixtures.js).
 // Les règles importantes de la vraie API sont reproduites (connexion, droits du propriétaire...).
 // La vraie API est testée de son côté, dans back/tests/.
+import { randomUUID } from 'node:crypto';
 import { buildProductTitle } from '../src/utils/productTitle.js';
 import { computeServiceFee } from '../src/utils/serviceFee.js';
 import { PRODUCTS, TEST_PASSWORD, USERS } from './fixtures.js';
@@ -436,7 +437,8 @@ export async function createOrder({
   const itemsTotalInCents = orderItems.reduce((total, item) => total + Math.round(item.price * 100), 0);
   const serviceFee = computeServiceFee(itemsTotalInCents / 100);
   const order = {
-    id: nextId(database.orders),
+    // Comme la vraie API : l'identifiant exposé est un UUID public, pas un entier qui se suit.
+    id: randomUUID(),
     buyer_id: user.id,
     status: 'pending',
     service_fee: serviceFee,
@@ -449,7 +451,17 @@ export async function createOrder({
     items: orderItems,
   };
   database.orders.push(order);
-  return { order_id: order.id, checkout_url: `https://checkout.stripe.com/c/pay/fausse-session-${order.id}` };
+  // Numéro interne seulement pour fabriquer une fausse URL Stripe lisible dans les tests.
+  database.lastOrderNumber = (database.lastOrderNumber ?? 0) + 1;
+  return {
+    order_id: order.id,
+    checkout_url: `https://checkout.stripe.com/c/pay/fausse-session-${database.lastOrderNumber}`,
+  };
+}
+
+/** Dernière commande créée (utile aux tests, puisque l'identifiant est un UUID non prévisible). */
+export function getLastFakeOrder() {
+  return structuredClone(database.orders.at(-1));
 }
 
 /** Comme l'API : seules les commandes payées sont listées. */
@@ -500,7 +512,8 @@ export async function markItemAsShipped(orderItemId) {
 
 export async function fetchOrder(orderId) {
   const user = getLoggedInUser();
-  const order = database.orders.find((candidate) => candidate.id === Number(orderId) && candidate.buyer_id === user.id);
+  // L'identifiant est un UUID (texte) : on compare directement, sans conversion en nombre.
+  const order = database.orders.find((candidate) => candidate.id === orderId && candidate.buyer_id === user.id);
   if (!order) {
     throw new ApiError(404, 'Commande introuvable.');
   }

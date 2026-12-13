@@ -4,7 +4,7 @@ import {
   addFakeMessage,
   addFakePendingLicence,
   createOrder,
-  fetchOrder,
+  getLastFakeOrder,
   fakeUserExists,
   fetchUnreadMessageCount,
   forgotPassword,
@@ -297,7 +297,7 @@ describe('Cart (panier)', () => {
     await user.click(screen.getByRole('button', { name: 'Commander et payer' }));
     expect(redirectTo).toHaveBeenCalledWith('https://checkout.stripe.com/c/pay/fausse-session-1');
     // La commande enregistre le destinataire complet.
-    expect(await fetchOrder(1)).toMatchObject({ ...RECIPIENT, shipping_address: SHIPPING_ADDRESS.label });
+    expect(getLastFakeOrder()).toMatchObject({ ...RECIPIENT, shipping_address: SHIPPING_ADDRESS.label });
   });
 
   it('affiche sous le champ un téléphone invalide, sans créer de commande', async () => {
@@ -663,7 +663,9 @@ describe('Profile (mon profil)', () => {
     markFakeOrderAsPaid(orderId);
     await user.click(screen.getByRole('link', { name: 'Mes likes' }));
     await user.click(screen.getByRole('link', { name: 'Mes commandes' }));
-    expect(await screen.findByRole('heading', { name: /Commande n° 1/ })).toBeInTheDocument();
+    // La commande est affichée avec une référence : le début de son identifiant public (UUID).
+    const reference = orderId.slice(0, 8).toUpperCase();
+    expect(await screen.findByRole('heading', { name: new RegExp(`Commande n° ${reference}`) })).toBeInTheDocument();
     // Articles : 74.99 € + 99.99 € = 174.98 € ; frais : 0.70 € + 5 % (8.75 €) = 9.45 €.
     expect(screen.getByText(/^Frais de service/)).toHaveTextContent('9,45 €');
     expect(screen.getByText(/^Total/)).toHaveTextContent('184,43 €');

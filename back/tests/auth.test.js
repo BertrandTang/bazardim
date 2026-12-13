@@ -179,7 +179,10 @@ describe('Mot de passe oublié', () => {
     await createLoggedInUser({ email: 'exp@example.com' });
 
     // Mal formé : refusé par la validation.
-    await anonymous().post('/api/auth/reset-password').send({ token: 'pas-un-jeton', password: TEST_PASSWORD }).expect(400);
+    await anonymous()
+      .post('/api/auth/reset-password')
+      .send({ token: 'pas-un-jeton', password: TEST_PASSWORD })
+      .expect(400);
 
     // Bien formé mais inexistant.
     const fakeToken = 'a'.repeat(64);

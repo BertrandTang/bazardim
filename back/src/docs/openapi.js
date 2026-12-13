@@ -377,7 +377,11 @@ export const openApiDocument = {
           201: jsonResponse('Commande créée (en attente de paiement)', {
             type: 'object',
             properties: {
-              order_id: { type: 'integer', example: 12 },
+              order_id: {
+                type: 'string',
+                format: 'uuid',
+                description: 'Identifiant public (UUID) de la commande',
+              },
               checkout_url: { type: 'string', example: 'https://checkout.stripe.com/c/pay/cs_test_...' },
             },
           }),
@@ -422,7 +426,15 @@ export const openApiDocument = {
         tags: ['Commandes'],
         summary: 'Une de mes commandes (vérifie le paiement auprès de Stripe si elle est en attente)',
         security: requiresLogin,
-        parameters: [idParameter('id', 'Identifiant de la commande')],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            description: 'Identifiant public (UUID) de la commande',
+            schema: { type: 'string', format: 'uuid' },
+          },
+        ],
         responses: { 200: jsonResponse('Commande', reference('Order')), 401: notLoggedIn, 404: notFound },
       },
     },
@@ -765,7 +777,11 @@ export const openApiDocument = {
       Order: {
         type: 'object',
         properties: {
-          id: { type: 'integer' },
+          id: {
+            type: 'string',
+            format: 'uuid',
+            description: 'Identifiant public (UUID), exposé à la place de l’id interne',
+          },
           buyer_id: { type: 'integer', nullable: true },
           status: { type: 'string', enum: ['pending', 'paid'] },
           total_price: { type: 'number', description: 'Montant payé : articles + frais de service', example: 58.98 },

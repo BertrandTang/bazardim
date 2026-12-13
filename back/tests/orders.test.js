@@ -244,8 +244,14 @@ describe('Commandes et paiement Stripe', () => {
     const { order_id: orderId } = (await placeOrder(context)).body;
 
     // Commande pas encore payée : impossible de marquer comme expédié.
+    // orderId est l'identifiant public (UUID) : on rejoint la commande par son public_id.
     const firstItemId = (
-      await query('SELECT id FROM order_items WHERE order_id = $1 ORDER BY id LIMIT 1', [orderId])
+      await query(
+        `SELECT order_items.id FROM order_items
+         JOIN orders ON orders.id = order_items.order_id
+         WHERE orders.public_id = $1 ORDER BY order_items.id LIMIT 1`,
+        [orderId],
+      )
     )[0].id;
     await context.seller.agent.patch(`/api/orders/items/${firstItemId}/shipped`).expect(409);
 

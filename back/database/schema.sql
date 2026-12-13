@@ -132,6 +132,10 @@ CREATE TABLE messages (
 -- ---------------------------------------------------------------------
 CREATE TABLE orders (
   id                INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  -- Identifiant PUBLIC (UUID) exposé dans les URL et l'API, à la place de l'id entier.
+  -- Un entier qui se suit laisserait deviner les autres commandes (énumération) ; un UUID, non.
+  -- L'id entier reste privé et sert uniquement en interne (clés étrangères, jointures).
+  public_id         UUID           NOT NULL DEFAULT gen_random_uuid() UNIQUE,
   -- Si l'acheteur supprime son compte, la commande est gardée sans lui (comptabilité),
   -- mais elle n'est plus reliée à une personne (RGPD).
   buyer_id          INTEGER        REFERENCES users (id) ON DELETE SET NULL,

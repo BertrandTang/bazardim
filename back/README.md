@@ -94,7 +94,7 @@ Le trajet d'une commande :
 1. Le front envoie `POST /api/orders` avec les identifiants des annonces du panier (pièces uniques : pas de quantité, **jamais de prix**) et l'adresse de livraison.
 2. Le back relit les prix dans la base, calcule les **frais de service** (0,70 € + 5 % du prix des articles, `src/utils/serviceFee.js`) et le total, enregistre la commande « en attente » (`pending`) et crée une **session Stripe Checkout**. Il renvoie l'adresse de la page de paiement (`checkout_url`).
 3. Le front redirige l'acheteur vers cette page, hébergée par Stripe : la carte bancaire ne passe jamais par notre serveur.
-4. Après le paiement, Stripe renvoie l'acheteur sur `/commande/confirmation?order_id=...`. La commande passe à `paid`, et ses produits sont marqués **vendus** (`sold_at`, ils ne peuvent plus être commandés). Cela se fait de deux façons :
+4. Après le paiement, Stripe renvoie l'acheteur sur `/commande/confirmation?order_id=...` (`order_id` est l'**identifiant public UUID** de la commande, jamais l'id entier interne : on ne peut pas deviner les commandes en incrémentant un nombre). La commande passe à `paid`, et ses produits sont marqués **vendus** (`sold_at`, ils ne peuvent plus être commandés). Cela se fait de deux façons :
    - **webhook** : Stripe appelle `POST /api/stripe/webhook` (signature vérifiée avec `STRIPE_WEBHOOK_SECRET`). C'est la méthode fiable, même si l'acheteur ferme son navigateur ;
    - **vérification à l'affichage** : `GET /api/orders/:id` demande à Stripe si la session est payée. Pratique en local, sans webhook.
 
@@ -169,7 +169,7 @@ Toutes les réponses sont en JSON. En cas d'erreur : `{ "error": "message" }` (+
 | GET 🔒    | `/api/orders`                            | Mes commandes payées (avec leurs articles)                                                                   |
 | GET 🔒    | `/api/orders/sales`                      | Mes ventes : acheteur, adresse de livraison, date de paiement et d'expédition de chaque annonce vendue       |
 | PATCH 🔒  | `/api/orders/items/:id/shipped`          | Marquer un article vendu comme expédié (vendeur de l'annonce, commande payée, une seule fois)                |
-| GET 🔒    | `/api/orders/:id`                        | Une de mes commandes (vérifie le paiement auprès de Stripe si elle est en attente)                           |
+| GET 🔒    | `/api/orders/:id`                        | Une de mes commandes (`:id` = identifiant public UUID ; vérifie le paiement auprès de Stripe si en attente)   |
 | POST      | `/api/stripe/webhook`                    | Réservée à Stripe (signature vérifiée) : confirme un paiement                                                |
 | GET 👑    | `/api/admin/licences`                    | Toutes les licences (en attente d'abord), nombre d'annonces, synonymes                                       |
 | PATCH 👑  | `/api/admin/licences/:id`                | Renommer (`name`, l'ancien nom devient un synonyme) et/ou valider (`status: "approved"`)                     |

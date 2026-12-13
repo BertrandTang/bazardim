@@ -2,11 +2,11 @@ import { config } from '../config/config.js';
 import { stripe } from '../config/stripe.js';
 import { HttpError } from '../utils/errors.js';
 import { computeServiceFeeInCents } from '../utils/serviceFee.js';
-import { idSchema } from '../validators/common.validator.js';
+import { idSchema, uuidSchema } from '../validators/common.validator.js';
 import { createOrderSchema } from '../validators/orders.validator.js';
 import {
   deleteOrderById,
-  findOrderById,
+  findOrderByPublicId,
   findOrdersByBuyer,
   findOrderItemForShipping,
   findSalesBySeller,
@@ -34,8 +34,8 @@ function toOrderResponse(order) {
 
 /** Retrouve une commande de l'utilisateur connecté (404 si elle n'existe pas ou appartient à quelqu'un d'autre). */
 async function findOwnOrder(request) {
-  const orderId = idSchema.parse(request.params.id);
-  const order = await findOrderById(orderId);
+  const publicId = uuidSchema.parse(request.params.id);
+  const order = await findOrderByPublicId(publicId);
   // Même réponse si la commande n'existe pas ou n'est pas la sienne : on ne révèle rien.
   if (!order || order.buyer_id !== request.user.id) {
     throw new HttpError(404, 'Commande introuvable.');
@@ -74,7 +74,8 @@ export async function createOrder(request, response) {
   // 2. Montants calculés côté serveur, en centimes : prix des articles + frais de service.
   const itemsTotalInCents = lines.reduce((total, line) => total + toCents(line.price), 0);
   const serviceFeeInCents = computeServiceFeeInCents(itemsTotalInCents);
-  const orderId = await insertOrder({
+  // orderId : id interne (entier, privé) pour nos opérations ; publicId : UUID exposé dans les URL.
+  const { id: orderId, publicId } = await insertOrder({
     buyerId: request.user.id,
     shipping: { name, phone, address },
     totalPrice: (itemsTotalInCents + serviceFeeInCents) / 100,
@@ -111,7 +112,8 @@ export async function createOrder(request, response) {
       // Permet de retrouver la commande à partir de la session Stripe.
       client_reference_id: String(orderId),
       // Pages où Stripe renvoie l'utilisateur après le paiement ou s'il annule.
-      success_url: `${config.FRONT_URL}/commande/confirmation?order_id=${orderId}`,
+      // On met l'identifiant PUBLIC (UUID) dans l'URL, jamais l'id interne.
+      success_url: `${config.FRONT_URL}/commande/confirmation?order_id=${publicId}`,
       cancel_url: `${config.FRONT_URL}/cart`,
     });
   } catch {
@@ -121,7 +123,7 @@ export async function createOrder(request, response) {
   }
 
   await setOrderStripeSession(orderId, session.id);
-  response.status(201).json({ order_id: orderId, checkout_url: session.url });
+  response.status(201).json({ order_id: publicId, checkout_url: session.url });
 }
 
 /** GET /api/orders — commandes de l'utilisateur connecté. */
@@ -173,7 +175,7 @@ export async function getOrder(request, response) {
     const session = await stripe.checkout.sessions.retrieve(order.stripe_session_id);
     if (session.payment_status === 'paid') {
       await markOrderAsPaid(order.stripe_session_id);
-      order = await findOrderById(order.id);
+      order = await findOrderByPublicId(order.id);
     }
   }
   response.json(toOrderResponse(order));
