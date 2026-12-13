@@ -1,0 +1,6 @@
+# Fichiers à NE PAS envoyer à Docker pendant la construction de l'image du front.
+node_modules
+dist
+coverage
+tests
+*.md

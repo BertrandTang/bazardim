@@ -35,6 +35,7 @@ soit son orthographe (« One Piece », « one-piece » ou « ONE PIECE », c'est
 
 Chaque dossier a son propre README, et [`docs/presentation.md`](docs/presentation.md) raconte
 le projet en détail : architecture, dépendances, base de données, Docker.
+Pour mettre le site en ligne sur un serveur : [`docs/deploiement.md`](docs/deploiement.md).
 
 ## Lancer le projet
 
