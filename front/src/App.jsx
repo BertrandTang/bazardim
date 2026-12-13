@@ -63,8 +63,9 @@ export default function App() {
                         </RequireAuth>
                       }
                     />
+                    {/* "?" : la fin de l'adresse est facultative (/profile ou /profile/my-products, /profile/orders...). */}
                     <Route
-                      path="/profile"
+                      path="/profile/:section?"
                       element={
                         <RequireAuth>
                           <Profile />

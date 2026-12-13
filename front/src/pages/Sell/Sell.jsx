@@ -26,7 +26,7 @@ export default function Sell() {
         <ProductForm
           submitLabel="Publier le produit"
           onSubmit={handleCreateProduct}
-          onCancel={() => navigate('/profile')}
+          onCancel={() => navigate('/profile/my-products')}
         />
       </div>
     </section>

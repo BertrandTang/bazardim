@@ -73,7 +73,7 @@ export default function OrderConfirmation() {
       <OrderSummary order={order} />
 
       <p>
-        Retrouvez vos commandes dans <Link to="/profile">votre profil</Link>, onglet « Mes commandes ».
+        Retrouvez vos commandes dans <Link to="/profile/orders">votre profil, onglet « Mes commandes »</Link>.
       </p>
     </section>
   );

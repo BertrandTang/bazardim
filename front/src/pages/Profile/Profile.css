@@ -1,6 +1,9 @@
+/* Page centrée et de largeur limitée, comme les autres pages (sinon tout est collé à gauche sur grand écran). */
 .profile-page {
   display: flex;
   gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
   padding: 24px;
 }
 
