@@ -20,16 +20,17 @@
       },
       "material": "PVC",
       "tags": ["grandista", "banpresto", "wano"],
-      "owner_user_id": 101
+      "owner_user_id": 101,
+      "image": "img_2.jpg"
     },
     {
       "id": "FIG002",
       "category": "FIGURINE",
       "licence_name": "Naruto",
       "character_name": "Sasuke Uchiha",
-      "version": "Chidori",
+      "version": "Curse Mark",
       "manufacturer": "Banpresto",
-      "description": "Sasuke lançant le Chidori, gamme Vibration Stars. Exposée en vitrine, aucune trace d’usure.",
+      "description": "Sasuke transformé par le sceau maudit, prêt à lancer le Chidori. Gamme Vibration Stars, exposée en vitrine, aucune trace d’usure.",
       "price": 29.99,
       "year_of_acquisition": 2022,
       "state_of_wear": "Très bon état",
@@ -40,8 +41,9 @@
         "width": 10
       },
       "material": "PVC",
-      "tags": ["vibration stars", "shippuden"],
-      "owner_user_id": 102
+      "tags": ["vibration stars", "sceau maudit"],
+      "owner_user_id": 102,
+      "image": "img_7.jpg"
     },
     {
       "id": "FIG003",
@@ -61,7 +63,8 @@
       },
       "material": "PVC",
       "tags": ["age of heroes", "deku"],
-      "owner_user_id": 103
+      "owner_user_id": 103,
+      "image": "img_3.jpg"
     },
     {
       "id": "FIG004",
@@ -83,27 +86,30 @@
       },
       "material": "PVC",
       "tags": ["eternal", "collector"],
-      "owner_user_id": 104
+      "owner_user_id": 104,
+      "image": "img_4.jpg"
     },
     {
       "id": "FIG005",
       "category": "FIGURINE",
-      "licence_name": "Pokémon",
-      "character_name": "Évoli",
-      "manufacturer": "The Pokémon Company",
-      "description": "Petite figurine officielle du Pokémon Center. Boîte un peu écrasée, figurine intacte.",
-      "price": 19.9,
-      "year_of_acquisition": 2020,
+      "licence_name": "Evangelion",
+      "character_name": "Asuka Langley",
+      "version": "Plugsuit",
+      "manufacturer": "SEGA",
+      "description": "Asuka en plugsuit avec son cache-œil, tirée du film Evangelion 3.0+1.0. Boîte un peu écrasée, figurine intacte.",
+      "price": 39.9,
+      "year_of_acquisition": 2021,
       "state_of_wear": "Bon état",
       "box": true,
       "state_of_box": "Abîmé",
       "size": {
-        "height": 10,
+        "height": 22,
         "width": 9
       },
       "material": "PVC",
-      "tags": ["officiel", "pokemon center"],
-      "owner_user_id": 105
+      "tags": ["sega", "eva"],
+      "owner_user_id": 105,
+      "image": "img_6.jpg"
     },
     {
       "id": "FIG006",
@@ -125,7 +131,8 @@
       },
       "material": "PVC et ABS",
       "tags": ["s.h.figuarts", "bandai"],
-      "owner_user_id": 101
+      "owner_user_id": 101,
+      "image": "img_8.jpg"
     },
     {
       "id": "FIG007",
@@ -146,7 +153,8 @@
       },
       "material": "PVC et ABS",
       "tags": ["s.h.figuarts", "gear 5", "nika"],
-      "owner_user_id": 105
+      "owner_user_id": 105,
+      "image": "img_10.jpg"
     },
     {
       "id": "FIG008",
@@ -167,7 +175,8 @@
       },
       "material": "PVC",
       "tags": ["play arts kai", "buster sword"],
-      "owner_user_id": 107
+      "owner_user_id": 107,
+      "image": "img_11.jpg"
     },
     {
       "id": "FIG009",
@@ -188,28 +197,29 @@
       },
       "material": "PVC et ABS",
       "tags": ["s.h.figuarts", "one punch"],
-      "owner_user_id": 106
+      "owner_user_id": 106,
+      "image": "img_1.jpg"
     },
     {
       "id": "FIG010",
-      "category": "FIGURINE ARTICULÉE",
+      "category": "FIGURINE",
       "licence_name": "Demon Slayer",
-      "character_name": "Tanjiro Kamado",
-      "version": "DX",
-      "manufacturer": "Max Factory",
-      "description": "Figma édition DX avec la boîte de Nezuko et les effets de respiration de l’eau.",
-      "price": 89,
+      "character_name": "Zenitsu Agatsuma",
+      "manufacturer": "Banpresto",
+      "description": "Zenitsu, la main sur son sabre, prêt à dégainer. Gamme Vibration Stars, jamais sortie de sa boîte.",
+      "price": 32,
       "year_of_acquisition": 2023,
       "state_of_wear": "Neuf",
       "box": true,
       "state_of_box": "Neuf",
       "size": {
-        "height": 14,
-        "width": 7
+        "height": 16,
+        "width": 8
       },
-      "material": "PVC et ABS",
-      "tags": ["figma", "kimetsu"],
-      "owner_user_id": 102
+      "material": "PVC",
+      "tags": ["vibration stars", "kimetsu"],
+      "owner_user_id": 102,
+      "image": "img_9.jpg"
     },
     {
       "id": "FIG011",
@@ -231,7 +241,8 @@
       },
       "material": "Résine",
       "tags": ["tsume", "hqs", "résine"],
-      "owner_user_id": 103
+      "owner_user_id": 103,
+      "image": "img_3.jpg"
     },
     {
       "id": "FIG012",
@@ -253,7 +264,8 @@
       },
       "material": "Résine",
       "tags": ["prime 1", "kimetsu", "résine"],
-      "owner_user_id": 104
+      "owner_user_id": 104,
+      "image": "img_4.jpg"
     },
     {
       "id": "FIG013",
@@ -275,7 +287,8 @@
       },
       "material": "Résine",
       "tags": ["tsume", "dragon ball", "résine"],
-      "owner_user_id": 106
+      "owner_user_id": 106,
+      "image": "img_8.jpg"
     },
     {
       "id": "FIG014",
@@ -296,27 +309,30 @@
       },
       "material": "Résine",
       "tags": ["tsume", "ermite", "résine"],
-      "owner_user_id": 107
+      "owner_user_id": 107,
+      "image": "img_11.jpg"
     },
     {
       "id": "FIG015",
-      "category": "STATUE",
-      "licence_name": "Final Fantasy",
-      "character_name": "Sephiroth",
-      "manufacturer": "Square Enix",
-      "description": "Statue officielle Square Enix : Sephiroth et son sabre Masamune, éclairage LED intégré.",
-      "price": 299,
-      "year_of_acquisition": 2025,
-      "state_of_wear": "Neuf",
+      "category": "FIGURINE",
+      "licence_name": "Re:Zero",
+      "character_name": "Rem",
+      "version": "Angel",
+      "manufacturer": "SEGA",
+      "description": "Rem en robe blanche avec ses ailes d’ange, sur un socle transparent. Exposée en vitrine à l’abri du soleil, aucun défaut.",
+      "price": 45,
+      "year_of_acquisition": 2022,
+      "state_of_wear": "Très bon état",
       "box": true,
-      "state_of_box": "Neuf",
+      "state_of_box": "Bon état",
       "size": {
-        "height": 40,
-        "width": 25
+        "height": 23,
+        "width": 20
       },
-      "material": "Résine",
-      "tags": ["master line", "ff7"],
-      "owner_user_id": 101
+      "material": "PVC",
+      "tags": ["sega", "re zero"],
+      "owner_user_id": 101,
+      "image": "img_5.jpg"
     }
   ]
 }
