@@ -7,11 +7,12 @@ import {
   fetchOrder,
   fakeUserExists,
   fetchUnreadMessageCount,
+  forgotPassword,
   likeProduct,
   markFakeOrderAsPaid,
   markFakeProductAsSold,
 } from './fakeApi.js';
-import { PRODUCTS, TEST_PASSWORD } from './fixtures.js';
+import { PRODUCTS, TEST_PASSWORD, USERS } from './fixtures.js';
 import { loginAs, renderWithProviders } from './renderWithProviders.jsx';
 import Auth from '../src/pages/Auth/Auth.jsx';
 import Cart from '../src/pages/Cart/Cart.jsx';
@@ -30,6 +31,8 @@ import PrivacyPolicy from '../src/pages/Legal/PrivacyPolicy.jsx';
 import TermsAndConditions from '../src/pages/Legal/TermsAndConditions.jsx';
 import Sell from '../src/pages/Sell/Sell.jsx';
 import SignUp from '../src/pages/SignUp/SignUp.jsx';
+import ForgotPassword from '../src/pages/ForgotPassword/ForgotPassword.jsx';
+import ResetPassword from '../src/pages/ResetPassword/ResetPassword.jsx';
 import UserProfile from '../src/pages/UserProfile/UserProfile.jsx';
 import { redirectTo } from '../src/utils/redirect.js';
 
@@ -136,6 +139,57 @@ describe('Auth (connexion)', () => {
     await user.type(screen.getByLabelText(/Mot de passe/), TEST_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Se connecter' }));
     expect(screen.getByTestId('current-location')).toHaveTextContent('/profile');
+  });
+
+  it('propose un lien vers « Mot de passe oublié »', async () => {
+    await renderWithProviders(<Auth />, { route: '/auth', path: '/auth' });
+    expect(screen.getByRole('link', { name: 'Mot de passe oublié ?' })).toHaveAttribute('href', '/mot-de-passe-oublie');
+  });
+});
+
+describe('Mot de passe oublié', () => {
+  it('envoie la demande et affiche un message générique', async () => {
+    const { user } = await renderWithProviders(<ForgotPassword />, {
+      route: '/mot-de-passe-oublie',
+      path: '/mot-de-passe-oublie',
+    });
+    await user.type(screen.getByLabelText(/Email/), USERS[0].email);
+    await user.click(screen.getByRole('button', { name: 'Envoyer le lien' }));
+    expect(await screen.findByText(/Si un compte existe/)).toBeInTheDocument();
+  });
+
+  it('réinitialise le mot de passe depuis le lien, puis renvoie vers la connexion', async () => {
+    // La demande enregistre un jeton « token-<id> » dans la fausse API.
+    await forgotPassword(USERS[0].email);
+    const { user } = await renderWithProviders(<ResetPassword />, {
+      route: `/reinitialiser-mot-de-passe?token=token-${USERS[0].id}`,
+      path: '/reinitialiser-mot-de-passe',
+    });
+    await user.type(screen.getByLabelText(/Nouveau mot de passe/), 'nouveau-mot-de-passe');
+    await user.type(screen.getByLabelText(/Confirmer le mot de passe/), 'nouveau-mot-de-passe');
+    await user.click(screen.getByRole('button', { name: 'Changer mon mot de passe' }));
+    expect(screen.getByTestId('current-location')).toHaveTextContent('/auth');
+  });
+
+  it('refuse deux mots de passe différents, sans appeler l’API', async () => {
+    await forgotPassword(USERS[0].email);
+    const { user } = await renderWithProviders(<ResetPassword />, {
+      route: `/reinitialiser-mot-de-passe?token=token-${USERS[0].id}`,
+      path: '/reinitialiser-mot-de-passe',
+    });
+    await user.type(screen.getByLabelText(/Nouveau mot de passe/), 'nouveau-mot-de-passe');
+    await user.type(screen.getByLabelText(/Confirmer le mot de passe/), 'different');
+    await user.click(screen.getByRole('button', { name: 'Changer mon mot de passe' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Les deux mots de passe ne correspondent pas.');
+    expect(screen.getByTestId('current-location')).toHaveTextContent('/reinitialiser-mot-de-passe');
+  });
+
+  it('indique un lien incomplet quand le jeton manque', async () => {
+    await renderWithProviders(<ResetPassword />, {
+      route: '/reinitialiser-mot-de-passe',
+      path: '/reinitialiser-mot-de-passe',
+    });
+    expect(screen.getByText(/Ce lien est incomplet/)).toBeInTheDocument();
   });
 });
 

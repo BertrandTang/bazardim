@@ -98,6 +98,36 @@ export const openApiDocument = {
         },
       },
     },
+    '/api/auth/forgot-password': {
+      post: {
+        tags: ['Authentification'],
+        summary: 'Demander un lien de réinitialisation du mot de passe',
+        description:
+          'Envoie un e-mail contenant un lien valable 1 h si un compte existe pour cet email. ' +
+          'La réponse est toujours la même (on ne révèle pas si l’email est inscrit).',
+        requestBody: jsonBody(reference('ForgotPasswordInput')),
+        responses: {
+          200: jsonResponse('Message générique (envoyé ou non)', {
+            type: 'object',
+            properties: { message: { type: 'string' } },
+          }),
+          400: invalidData,
+          429: errorResponse('Trop de tentatives'),
+        },
+      },
+    },
+    '/api/auth/reset-password': {
+      post: {
+        tags: ['Authentification'],
+        summary: 'Changer le mot de passe avec le jeton reçu par e-mail',
+        requestBody: jsonBody(reference('ResetPasswordInput')),
+        responses: {
+          204: noContent,
+          400: errorResponse('Jeton invalide ou expiré, ou données invalides'),
+          429: errorResponse('Trop de tentatives'),
+        },
+      },
+    },
     '/api/auth/logout': {
       post: {
         tags: ['Authentification'],
@@ -589,6 +619,19 @@ export const openApiDocument = {
         type: 'object',
         required: ['email', 'password'],
         properties: { email: { type: 'string', format: 'email' }, password: { type: 'string' } },
+      },
+      ForgotPasswordInput: {
+        type: 'object',
+        required: ['email'],
+        properties: { email: { type: 'string', format: 'email' } },
+      },
+      ResetPasswordInput: {
+        type: 'object',
+        required: ['token', 'password'],
+        properties: {
+          token: { type: 'string', description: 'Jeton reçu par e-mail (64 caractères hexadécimaux)' },
+          password: { type: 'string', minLength: 8, maxLength: 72 },
+        },
       },
       Account: {
         type: 'object',

@@ -165,9 +165,23 @@ CREATE TABLE order_items (
 );
 
 -- ---------------------------------------------------------------------
+-- Jetons de réinitialisation de mot de passe (lien « mot de passe oublié »).
+-- On ne stocke JAMAIS le jeton en clair, seulement son empreinte SHA-256 :
+-- même en cas de vol de la base, les liens déjà envoyés restent inutilisables.
+-- Un jeton est à usage unique (supprimé après usage) et expire après 1 heure.
+-- ---------------------------------------------------------------------
+CREATE TABLE password_reset_tokens (
+  token_hash  TEXT        PRIMARY KEY,
+  user_id     INTEGER     NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  expires_at  TIMESTAMPTZ NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------------
 -- Index : PostgreSQL n'indexe pas automatiquement les clés étrangères.
 -- Ces index accélèrent les recherches et jointures les plus fréquentes.
 -- ---------------------------------------------------------------------
+CREATE INDEX password_reset_tokens_user_id_index ON password_reset_tokens (user_id);
 CREATE INDEX products_owner_id_index    ON products (owner_id);
 CREATE INDEX products_licence_id_index  ON products (licence_id);
 CREATE INDEX licence_aliases_licence_id_index ON licence_aliases (licence_id);

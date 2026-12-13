@@ -27,6 +27,8 @@ const Product = lazy(() => import('./pages/Product/Product.jsx'));
 const Profile = lazy(() => import('./pages/Profile/Profile.jsx'));
 const Sell = lazy(() => import('./pages/Sell/Sell.jsx'));
 const SignUp = lazy(() => import('./pages/SignUp/SignUp.jsx'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword/ForgotPassword.jsx'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword/ResetPassword.jsx'));
 const UserProfile = lazy(() => import('./pages/UserProfile/UserProfile.jsx'));
 
 export default function App() {
@@ -53,6 +55,8 @@ export default function App() {
                     <Route path="/cart" element={<Cart />} />
                     <Route path="/auth" element={<Auth />} />
                     <Route path="/signup" element={<SignUp />} />
+                    <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
+                    <Route path="/reinitialiser-mot-de-passe" element={<ResetPassword />} />
 
                     {/* Pages réservées aux utilisateurs connectés */}
                     <Route

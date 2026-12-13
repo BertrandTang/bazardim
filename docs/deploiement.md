@@ -101,7 +101,16 @@ SEED_DEMO_PASSWORD=<mot de passe solide>
 STRIPE_SECRET_KEY=sk_test_...
 # Rempli à l'étape 8.
 STRIPE_WEBHOOK_SECRET=
+# E-mails (bienvenue, mot de passe oublié) via la boîte OVH du domaine. Voir l'étape 10.
+SMTP_HOST=ssl0.ovh.net
+SMTP_PORT=465
+SMTP_USER=contact@bazardim.fr
+SMTP_PASSWORD=<mot de passe de la boîte OVH>
+EMAIL_FROM=Bazardim <contact@bazardim.fr>
 ```
+
+> Les variables `SMTP_*` sont facultatives : sans elles, les e-mails sont seulement écrits dans les
+> journaux. En production, les renseigner pour que les e-mails partent réellement (étape 10).
 
 Puis on réserve ces deux fichiers à l'utilisateur `ubuntu` :
 
@@ -167,6 +176,33 @@ régulièrement une ailleurs, par exemple depuis son ordinateur :
 ```bash
 scp ubuntu@<adresse IP du serveur>:bazardim/backups/<fichier>.dump .
 ```
+
+## 10. Les e-mails (bienvenue et mot de passe oublié)
+
+Le site envoie deux e-mails : un message de bienvenue à l'inscription et un lien de
+réinitialisation pour « mot de passe oublié ». Sans configuration SMTP, ces e-mails ne sont
+pas envoyés (ils sont seulement écrits dans les journaux).
+
+1. Dans l'espace OVH, créer la boîte **contact@bazardim.fr** (offre Zimbra Starter incluse avec
+   le domaine) et choisir son mot de passe.
+2. Renseigner les variables `SMTP_*` et `EMAIL_FROM` du fichier `back/.env` (voir l'étape 5), avec
+   les réglages OVH : `SMTP_HOST=ssl0.ovh.net`, `SMTP_PORT=465`.
+3. Redémarrer l'API pour prendre en compte les nouvelles variables :
+
+   ```bash
+   docker compose --profile prod up -d api
+   ```
+
+4. Vérifier en demandant une réinitialisation depuis la page de connexion du site : l'e-mail
+   doit arriver dans la boîte de réception (regarder aussi les indésirables la première fois).
+
+## Après une réinitialisation de la base en production
+
+`db:reset` remet les numéros de compte à zéro. Un cookie de connexion émis avant la réinitialisation
+pour un ancien compte pointerait alors vers un nouveau compte portant le même numéro. Le code refuse
+déjà ces jetons (un jeton antérieur à la création du compte est rejeté), mais par précaution on peut
+aussi changer `JWT_SECRET` dans `back/.env` puis redémarrer l'API : tous les utilisateurs sont alors
+déconnectés et doivent se reconnecter.
 
 ## Mettre à jour le site
 
