@@ -4,14 +4,15 @@ import {
   addFakeMessage,
   addFakePendingLicence,
   createOrder,
-  fetchOrder,
+  getLastFakeOrder,
   fakeUserExists,
   fetchUnreadMessageCount,
+  forgotPassword,
   likeProduct,
   markFakeOrderAsPaid,
   markFakeProductAsSold,
 } from './fakeApi.js';
-import { PRODUCTS, TEST_PASSWORD } from './fixtures.js';
+import { PRODUCTS, TEST_PASSWORD, USERS } from './fixtures.js';
 import { loginAs, renderWithProviders } from './renderWithProviders.jsx';
 import Auth from '../src/pages/Auth/Auth.jsx';
 import Cart from '../src/pages/Cart/Cart.jsx';
@@ -30,6 +31,8 @@ import PrivacyPolicy from '../src/pages/Legal/PrivacyPolicy.jsx';
 import TermsAndConditions from '../src/pages/Legal/TermsAndConditions.jsx';
 import Sell from '../src/pages/Sell/Sell.jsx';
 import SignUp from '../src/pages/SignUp/SignUp.jsx';
+import ForgotPassword from '../src/pages/ForgotPassword/ForgotPassword.jsx';
+import ResetPassword from '../src/pages/ResetPassword/ResetPassword.jsx';
 import UserProfile from '../src/pages/UserProfile/UserProfile.jsx';
 import { redirectTo } from '../src/utils/redirect.js';
 
@@ -137,6 +140,57 @@ describe('Auth (connexion)', () => {
     await user.click(screen.getByRole('button', { name: 'Se connecter' }));
     expect(screen.getByTestId('current-location')).toHaveTextContent('/profile');
   });
+
+  it('propose un lien vers « Mot de passe oublié »', async () => {
+    await renderWithProviders(<Auth />, { route: '/auth', path: '/auth' });
+    expect(screen.getByRole('link', { name: 'Mot de passe oublié ?' })).toHaveAttribute('href', '/mot-de-passe-oublie');
+  });
+});
+
+describe('Mot de passe oublié', () => {
+  it('envoie la demande et affiche un message générique', async () => {
+    const { user } = await renderWithProviders(<ForgotPassword />, {
+      route: '/mot-de-passe-oublie',
+      path: '/mot-de-passe-oublie',
+    });
+    await user.type(screen.getByLabelText(/Email/), USERS[0].email);
+    await user.click(screen.getByRole('button', { name: 'Envoyer le lien' }));
+    expect(await screen.findByText(/Si un compte existe/)).toBeInTheDocument();
+  });
+
+  it('réinitialise le mot de passe depuis le lien, puis renvoie vers la connexion', async () => {
+    // La demande enregistre un jeton « token-<id> » dans la fausse API.
+    await forgotPassword(USERS[0].email);
+    const { user } = await renderWithProviders(<ResetPassword />, {
+      route: `/reinitialiser-mot-de-passe?token=token-${USERS[0].id}`,
+      path: '/reinitialiser-mot-de-passe',
+    });
+    await user.type(screen.getByLabelText(/Nouveau mot de passe/), 'nouveau-mot-de-passe');
+    await user.type(screen.getByLabelText(/Confirmer le mot de passe/), 'nouveau-mot-de-passe');
+    await user.click(screen.getByRole('button', { name: 'Changer mon mot de passe' }));
+    expect(screen.getByTestId('current-location')).toHaveTextContent('/auth');
+  });
+
+  it('refuse deux mots de passe différents, sans appeler l’API', async () => {
+    await forgotPassword(USERS[0].email);
+    const { user } = await renderWithProviders(<ResetPassword />, {
+      route: `/reinitialiser-mot-de-passe?token=token-${USERS[0].id}`,
+      path: '/reinitialiser-mot-de-passe',
+    });
+    await user.type(screen.getByLabelText(/Nouveau mot de passe/), 'nouveau-mot-de-passe');
+    await user.type(screen.getByLabelText(/Confirmer le mot de passe/), 'different');
+    await user.click(screen.getByRole('button', { name: 'Changer mon mot de passe' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Les deux mots de passe ne correspondent pas.');
+    expect(screen.getByTestId('current-location')).toHaveTextContent('/reinitialiser-mot-de-passe');
+  });
+
+  it('indique un lien incomplet quand le jeton manque', async () => {
+    await renderWithProviders(<ResetPassword />, {
+      route: '/reinitialiser-mot-de-passe',
+      path: '/reinitialiser-mot-de-passe',
+    });
+    expect(screen.getByText(/Ce lien est incomplet/)).toBeInTheDocument();
+  });
 });
 
 describe('SignUp (inscription)', () => {
@@ -200,16 +254,16 @@ describe('Cart (panier)', () => {
     const { user } = await renderWithProviders(<Cart />);
     // Ligne du récapitulatif (libellé + montant) : le <div> qui contient le libellé <dt>.
     const summaryLine = (label) => screen.getByText(label, { selector: 'dt' }).parentElement;
-    expect(summaryLine('Articles')).toHaveTextContent('134.98 €');
+    expect(summaryLine('Articles')).toHaveTextContent('134,98 €');
     // Frais de service affichés avant le paiement : 0.70 € + 5 % de 134.98 € (6.75 €) = 7.45 €.
-    expect(summaryLine('Frais de service')).toHaveTextContent('7.45 €');
-    expect(summaryLine('Total')).toHaveTextContent('142.43 €');
+    expect(summaryLine('Frais de service')).toHaveTextContent('7,45 €');
+    expect(summaryLine('Total')).toHaveTextContent('142,43 €');
     // Pièces uniques : pas de boutons de quantité.
     expect(screen.queryByRole('button', { name: '+' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Retirer Figurine – Vegeta/ }));
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
-    expect(summaryLine('Total')).toHaveTextContent('79.44 €'); // 74.99 € + 4.45 € de frais
+    expect(summaryLine('Total')).toHaveTextContent('79,44 €'); // 74.99 € + 4.45 € de frais
 
     await user.click(screen.getByRole('button', { name: 'Vider le panier' }));
     expect(screen.getByText('Votre panier est vide.')).toBeInTheDocument();
@@ -243,7 +297,7 @@ describe('Cart (panier)', () => {
     await user.click(screen.getByRole('button', { name: 'Commander et payer' }));
     expect(redirectTo).toHaveBeenCalledWith('https://checkout.stripe.com/c/pay/fausse-session-1');
     // La commande enregistre le destinataire complet.
-    expect(await fetchOrder(1)).toMatchObject({ ...RECIPIENT, shipping_address: SHIPPING_ADDRESS.label });
+    expect(getLastFakeOrder()).toMatchObject({ ...RECIPIENT, shipping_address: SHIPPING_ADDRESS.label });
   });
 
   it('affiche sous le champ un téléphone invalide, sans créer de commande', async () => {
@@ -359,7 +413,6 @@ describe('Product (fiche produit)', () => {
 
   it('permet au propriétaire de modifier puis supprimer son annonce', async () => {
     loginAs(1);
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const { user } = await renderWithProviders(<Product />, { route: '/product/1', path: '/product/:id' });
 
     // Le propriétaire ne peut pas s'écrire à lui-même.
@@ -373,20 +426,24 @@ describe('Product (fiche produit)', () => {
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Vegeta modifié');
 
+    // Le clic ouvre une fenêtre de confirmation ; on confirme dedans.
     await user.click(screen.getByRole('button', { name: 'Supprimer' }));
-    expect(screen.getByTestId('current-location')).toHaveTextContent('/profile');
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Supprimer' }));
+    expect(screen.getByTestId('current-location')).toHaveTextContent('/profile/my-products');
   });
 
   it('permet à un administrateur de supprimer l’annonce d’un autre vendeur (modération)', async () => {
     loginAs(8); // administrateur
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const { user } = await renderWithProviders(<Product />, { route: '/product/1', path: '/product/:id' });
 
     // Ce n'est pas son annonce : pas de bouton « Modifier ».
     expect(screen.queryByRole('button', { name: 'Modifier' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Supprimer (modération)' }));
-    expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('CollectionneurDu92'));
+    // La fenêtre de confirmation nomme le vendeur concerné.
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('CollectionneurDu92');
+    await user.click(within(dialog).getByRole('button', { name: 'Supprimer' }));
     expect(screen.getByTestId('current-location')).toHaveTextContent(/^\/$/);
   });
 
@@ -485,13 +542,14 @@ describe('Profile (mon profil)', () => {
   it('liste mes produits et mes likes', async () => {
     loginAs(1);
     await likeProduct(2); // l'utilisateur 1 a mis le produit 2 (Luffy) en favori
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const { user } = await renderWithProviders(profilePage, PROFILE_ROUTE);
 
     await user.click(screen.getByRole('link', { name: 'Mes produits' }));
     const myProductsCount = screen.getAllByRole('article').length;
     await user.click(screen.getAllByRole('button', { name: 'Supprimer' })[0]);
-    expect(screen.getAllByRole('article')).toHaveLength(myProductsCount - 1);
+    // On confirme la suppression dans la fenêtre, puis on attend sa fermeture et la mise à jour de la liste.
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Supprimer' }));
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(myProductsCount - 1));
 
     await user.click(screen.getByRole('link', { name: 'Mes likes' }));
     expect(screen.getByRole('heading', { name: PRODUCTS[1].title })).toBeInTheDocument();
@@ -519,8 +577,9 @@ describe('Profile (mon profil)', () => {
     // Le vendeur voit à qui et où expédier l'article, puis indique qu'il l'a expédié (après confirmation).
     expect(within(soldCard).getByText('Marie Dupont, 1 rue de Paris')).toBeInTheDocument();
     expect(within(soldCard).getByText('06 12 34 56 78')).toBeInTheDocument();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     await user.click(within(soldCard).getByRole('button', { name: 'Marquer comme expédié' }));
+    // On confirme l'expédition dans la fenêtre.
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Marquer comme expédié' }));
     expect(await within(soldCard).findByText(/Expédié le/)).toBeInTheDocument();
     expect(within(soldCard).queryByRole('button', { name: 'Marquer comme expédié' })).not.toBeInTheDocument();
 
@@ -604,10 +663,12 @@ describe('Profile (mon profil)', () => {
     markFakeOrderAsPaid(orderId);
     await user.click(screen.getByRole('link', { name: 'Mes likes' }));
     await user.click(screen.getByRole('link', { name: 'Mes commandes' }));
-    expect(await screen.findByRole('heading', { name: /Commande n° 1/ })).toBeInTheDocument();
+    // La commande est affichée avec une référence : le début de son identifiant public (UUID).
+    const reference = orderId.slice(0, 8).toUpperCase();
+    expect(await screen.findByRole('heading', { name: new RegExp(`Commande n° ${reference}`) })).toBeInTheDocument();
     // Articles : 74.99 € + 99.99 € = 174.98 € ; frais : 0.70 € + 5 % (8.75 €) = 9.45 €.
-    expect(screen.getByText(/^Frais de service/)).toHaveTextContent('9.45 €');
-    expect(screen.getByText(/^Total/)).toHaveTextContent('184.43 €');
+    expect(screen.getByText(/^Frais de service/)).toHaveTextContent('9,45 €');
+    expect(screen.getByText(/^Total/)).toHaveTextContent('184,43 €');
   });
 });
 

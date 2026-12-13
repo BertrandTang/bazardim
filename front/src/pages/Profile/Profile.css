@@ -1,10 +1,11 @@
-/* Page centrée et de largeur limitée, comme les autres pages (sinon tout est collé à gauche sur grand écran). */
+/* Même largeur et même alignement que la barre de navigation et les autres pages (max-width 1200,
+   centré, 32px de marge sur les côtés) : le bord gauche du contenu s'aligne ainsi avec le reste du site. */
 .profile-page {
   display: flex;
   gap: 24px;
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 24px 32px;
 }
 
 .profile-sidebar {

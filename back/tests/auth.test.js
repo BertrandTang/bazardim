@@ -1,8 +1,27 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { query } from '../src/config/database.js';
+import { sendPasswordResetEmail, sendWelcomeEmail } from '../src/utils/email.js';
 import { TEST_PASSWORD, anonymous, createLoggedInUser, useEmptyDatabase } from './helpers.js';
 
+// L'envoi d'e-mails est simulé : les tests n'envoient jamais de vrai e-mail
+// et peuvent vérifier ce qui aurait été envoyé (notamment le lien de réinitialisation).
+vi.mock('../src/utils/email.js', () => ({
+  sendWelcomeEmail: vi.fn(),
+  sendPasswordResetEmail: vi.fn(),
+  sendEmail: vi.fn(),
+}));
+
 useEmptyDatabase();
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+/** Récupère le jeton du lien de réinitialisation passé au dernier appel de sendPasswordResetEmail. */
+function lastResetToken() {
+  const [, resetUrl] = sendPasswordResetEmail.mock.lastCall;
+  return new URL(resetUrl).searchParams.get('token');
+}
 
 describe('POST /api/auth/register', () => {
   it('crée le compte, renvoie l’utilisateur sans mot de passe et dépose un cookie httpOnly', async () => {
@@ -101,5 +120,82 @@ describe('GET /api/auth/me et POST /api/auth/logout', () => {
     const { agent } = await createLoggedInUser();
     await agent.post('/api/auth/logout').expect(204);
     expect((await agent.get('/api/auth/me').expect(200)).body).toBeNull();
+  });
+});
+
+describe('E-mail de bienvenue', () => {
+  it('est envoyé à l’inscription, avec l’adresse du nouveau compte', async () => {
+    await anonymous()
+      .post('/api/auth/register')
+      .send({ username: 'Collec92', email: 'collec@example.com', password: TEST_PASSWORD })
+      .expect(201);
+    expect(sendWelcomeEmail).toHaveBeenCalledWith(expect.objectContaining({ email: 'collec@example.com' }));
+  });
+});
+
+describe('Mot de passe oublié', () => {
+  it('envoie un lien pour un email connu et répond un message générique', async () => {
+    await createLoggedInUser({ email: 'oubli@example.com' });
+    const response = await anonymous()
+      .post('/api/auth/forgot-password')
+      .send({ email: 'oubli@example.com' })
+      .expect(200);
+    expect(response.body.message).toMatch(/Si un compte existe/);
+    expect(sendPasswordResetEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ email: 'oubli@example.com' }),
+      expect.stringContaining('/reinitialiser-mot-de-passe?token='),
+    );
+  });
+
+  it('répond le même message pour un email inconnu, sans envoyer d’e-mail', async () => {
+    const response = await anonymous()
+      .post('/api/auth/forgot-password')
+      .send({ email: 'inconnu@example.com' })
+      .expect(200);
+    expect(response.body.message).toMatch(/Si un compte existe/);
+    expect(sendPasswordResetEmail).not.toHaveBeenCalled();
+  });
+
+  it('réinitialise le mot de passe avec un jeton valide (puis le jeton ne sert plus)', async () => {
+    const { user } = await createLoggedInUser({ email: 'reset@example.com' });
+    await anonymous().post('/api/auth/forgot-password').send({ email: 'reset@example.com' }).expect(200);
+    const token = lastResetToken();
+
+    await anonymous().post('/api/auth/reset-password').send({ token, password: 'nouveau-mot-de-passe' }).expect(204);
+
+    // L'ancien mot de passe ne marche plus, le nouveau oui.
+    await anonymous().post('/api/auth/login').send({ email: 'reset@example.com', password: TEST_PASSWORD }).expect(401);
+    const login = await anonymous()
+      .post('/api/auth/login')
+      .send({ email: 'reset@example.com', password: 'nouveau-mot-de-passe' })
+      .expect(200);
+    expect(login.body.id).toBe(user.id);
+
+    // Un jeton ne sert qu'une fois.
+    await anonymous().post('/api/auth/reset-password').send({ token, password: 'encore-un-autre' }).expect(400);
+  });
+
+  it('refuse un jeton inexistant, mal formé ou expiré (400)', async () => {
+    await createLoggedInUser({ email: 'exp@example.com' });
+
+    // Mal formé : refusé par la validation.
+    await anonymous()
+      .post('/api/auth/reset-password')
+      .send({ token: 'pas-un-jeton', password: TEST_PASSWORD })
+      .expect(400);
+
+    // Bien formé mais inexistant.
+    const fakeToken = 'a'.repeat(64);
+    await anonymous().post('/api/auth/reset-password').send({ token: fakeToken, password: TEST_PASSWORD }).expect(400);
+
+    // Jeton réel mais expiré : on force sa date d'expiration dans le passé.
+    await anonymous().post('/api/auth/forgot-password').send({ email: 'exp@example.com' }).expect(200);
+    const token = lastResetToken();
+    await query("UPDATE password_reset_tokens SET expires_at = now() - interval '1 minute'");
+    const response = await anonymous()
+      .post('/api/auth/reset-password')
+      .send({ token, password: 'nouveau-mot-de-passe' })
+      .expect(400);
+    expect(response.body.error).toMatch(/invalide ou expiré/);
   });
 });

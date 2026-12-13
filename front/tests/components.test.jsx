@@ -16,7 +16,7 @@ describe('ProductCard', () => {
   it('affiche le produit et ses liens', async () => {
     await renderWithProviders(<ProductCard product={vegeta} />);
     expect(screen.getByRole('heading', { name: vegeta.title })).toBeInTheDocument();
-    expect(screen.getByText('59.99 €')).toBeInTheDocument();
+    expect(screen.getByText('59,99 €')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /CollectionneurDu92/ })).toHaveAttribute('href', '/user/1');
   });
 
@@ -67,24 +67,26 @@ describe('ProductCard', () => {
 });
 
 describe('ProductForm', () => {
-  it('affiche une erreur si les champs obligatoires sont vides ou le prix invalide', async () => {
+  it('affiche les erreurs sous les champs concernés (champ en rouge), la photo dans la bannière', async () => {
     const handleSubmit = vi.fn();
     const { user } = await renderWithProviders(
       <ProductForm submitLabel="Publier" onSubmit={handleSubmit} onCancel={vi.fn()} />,
     );
 
     await user.click(screen.getByRole('button', { name: 'Publier' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Le personnage et la description sont obligatoires.');
-
-    await user.type(screen.getByLabelText(/Personnage/), 'Luffy');
-    await user.type(screen.getByLabelText(/Description/), 'Très belle figurine');
-    await user.click(screen.getByRole('button', { name: 'Publier' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Le prix doit être supérieur à 0.');
-
-    await user.type(screen.getByLabelText(/Prix/), '49.9');
-    await user.click(screen.getByRole('button', { name: 'Publier' }));
+    // Chaque champ obligatoire affiche son erreur sous lui, et est marqué invalide (bordure/label rouges).
+    expect(screen.getByText('Le personnage est obligatoire.')).toBeInTheDocument();
+    expect(screen.getByText('La description est obligatoire.')).toBeInTheDocument();
+    expect(screen.getByText('Le prix doit être supérieur à 0.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Personnage/)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/Prix/)).toHaveAttribute('aria-invalid', 'true');
+    // La photo manquante n'est pas un champ texte : elle reste dans la bannière.
     expect(screen.getByRole('alert')).toHaveTextContent('Ajoutez une photo de votre annonce.');
     expect(handleSubmit).not.toHaveBeenCalled();
+
+    // En corrigeant un champ, son erreur disparaît.
+    await user.type(screen.getByLabelText(/Personnage/), 'Luffy');
+    expect(screen.queryByText('Le personnage est obligatoire.')).not.toBeInTheDocument();
   });
 
   it('convertit les valeurs saisies en champs de produit, au format de l’API', async () => {
@@ -142,15 +144,32 @@ describe('ProductForm', () => {
     expect(handleSubmit.mock.calls[0][0]).toMatchObject({ image_position_y: 48 });
   });
 
-  it('affiche l’erreur renvoyée par l’API', async () => {
-    const handleSubmit = vi.fn().mockRejectedValue(new Error('Données invalides. ean_code : 8 ou 13 chiffres'));
+  it('affiche l’erreur générale renvoyée par l’API (sans détail par champ)', async () => {
+    const handleSubmit = vi
+      .fn()
+      .mockRejectedValue(new Error('Cette annonce est vendue : elle ne peut plus être modifiée.'));
     const { user } = await renderWithProviders(
       <ProductForm initialProduct={vegeta} submitLabel="Enregistrer" onSubmit={handleSubmit} onCancel={vi.fn()} />,
     );
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('ean_code : 8 ou 13 chiffres');
+    expect(screen.getByRole('alert')).toHaveTextContent('Cette annonce est vendue');
     // Le bouton est de nouveau utilisable pour corriger et renvoyer.
     expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeEnabled();
+  });
+
+  it('place le détail d’erreur de l’API sous le champ concerné (EAN en rouge)', async () => {
+    const apiError = Object.assign(new Error('Données invalides.'), {
+      details: [{ field: 'ean_code', message: 'Le code EAN doit contenir 8 ou 13 chiffres' }],
+    });
+    const handleSubmit = vi.fn().mockRejectedValue(apiError);
+    const { user } = await renderWithProviders(
+      <ProductForm initialProduct={vegeta} submitLabel="Enregistrer" onSubmit={handleSubmit} onCancel={vi.fn()} />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(screen.getByText('Le code EAN doit contenir 8 ou 13 chiffres')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Code EAN/)).toHaveAttribute('aria-invalid', 'true');
+    // Rattachée à un champ : pas de bannière d'erreur générale.
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('pré-remplit le formulaire avec le produit à modifier', async () => {

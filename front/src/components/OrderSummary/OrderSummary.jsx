@@ -14,11 +14,13 @@ const STATUS_LABELS = {
  * Utilisé sur la page de confirmation et dans l'onglet "Mes commandes" du profil.
  */
 export default function OrderSummary({ order }) {
+  // L'identifiant est un UUID (long) : on n'en montre que le début, en majuscules, comme référence lisible.
+  const reference = String(order.id).slice(0, 8).toUpperCase();
   return (
     <article className="order-summary">
       <header className="order-summary-header">
         <h2>
-          Commande n° {order.id} du {formatDate(order.created_at)}
+          Commande n° {reference} du {formatDate(order.created_at)}
         </h2>
         <span className={`order-status ${order.status}`}>{STATUS_LABELS[order.status] ?? order.status}</span>
       </header>

@@ -1,7 +1,14 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { config } from '../config/config.js';
-import { getCurrentUser, login, logout, register } from '../controllers/auth.controller.js';
+import {
+  forgotPassword,
+  getCurrentUser,
+  login,
+  logout,
+  register,
+  resetPassword,
+} from '../controllers/auth.controller.js';
 
 // Routes montées sur /api/auth (voir app.js).
 const router = Router();
@@ -19,6 +26,9 @@ const authenticationRateLimiter = rateLimit({
 
 router.post('/register', authenticationRateLimiter, register);
 router.post('/login', authenticationRateLimiter, login);
+// Mêmes limites : on freine les envois d'e-mails en masse et les essais de jetons.
+router.post('/forgot-password', authenticationRateLimiter, forgotPassword);
+router.post('/reset-password', authenticationRateLimiter, resetPassword);
 router.post('/logout', logout);
 // Pas de requireAuth : un visiteur reçoit null (ce n'est pas une erreur, voir getCurrentUser).
 router.get('/me', getCurrentUser);

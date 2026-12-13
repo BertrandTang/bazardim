@@ -103,18 +103,33 @@ function formValuesToProduct(formValues) {
   };
 }
 
-/** Retourne un message d'erreur si le formulaire est invalide, sinon une chaîne vide. */
+// Champs du formulaire affichés sous forme de <TextField> : une erreur de l'API portant sur
+// l'un d'eux est montrée directement sous le champ (les autres, ex : image_url, vont dans la bannière).
+const FORM_FIELD_NAMES = new Set([
+  'description',
+  'category',
+  'has_box',
+  'licence_name',
+  ...DETAIL_FIELDS.map((field) => field.name),
+]);
+
+/**
+ * Vérifie le formulaire côté navigateur. Retourne les erreurs par champ ({ champ: message })
+ * et, le cas échéant, un message général (banner) pour ce qui ne porte pas sur un champ précis.
+ */
 function validateFormValues(formValues) {
-  if (!formValues.character_name.trim() || !formValues.description.trim()) {
-    return 'Le personnage et la description sont obligatoires.';
+  const fieldErrors = {};
+  if (!formValues.description.trim()) {
+    fieldErrors.description = 'La description est obligatoire.';
+  }
+  if (!formValues.character_name.trim()) {
+    fieldErrors.character_name = 'Le personnage est obligatoire.';
   }
   if (!(Number(formValues.price) > 0)) {
-    return 'Le prix doit être supérieur à 0.';
+    fieldErrors.price = 'Le prix doit être supérieur à 0.';
   }
-  if (!formValues.image_url) {
-    return 'Ajoutez une photo de votre annonce.';
-  }
-  return '';
+  const bannerError = formValues.image_url ? '' : 'Ajoutez une photo de votre annonce.';
+  return { fieldErrors, bannerError };
 }
 
 /**
@@ -135,6 +150,8 @@ export default function ProductForm({ initialProduct = EMPTY_PRODUCT, submitLabe
   // La fonction passée à useState n'est appelée qu'au premier affichage.
   const [formValues, setFormValues] = useState(() => productToFormValues(initialProduct));
   const [errorMessage, setErrorMessage] = useState('');
+  // Erreurs par champ : { price: '...', ean_code: '...' }. Chaque champ concerné s'affiche en rouge.
+  const [fieldErrors, setFieldErrors] = useState({});
   // Vrai pendant l'envoi à l'API : le bouton est désactivé pour éviter un double envoi.
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -143,14 +160,34 @@ export default function ProductForm({ initialProduct = EMPTY_PRODUCT, submitLabe
   function handleChange(event) {
     const { name, value } = event.target;
     setFormValues((previousValues) => ({ ...previousValues, [name]: value }));
+    // On efface l'erreur du champ dès que l'utilisateur le corrige.
+    setFieldErrors((previousErrors) => ({ ...previousErrors, [name]: undefined }));
+  }
+
+  /** Répartit les erreurs renvoyées par l'API : chaque champ connu sous son champ, le reste dans la bannière. */
+  function applyApiError(error) {
+    const nextFieldErrors = {};
+    const otherMessages = [];
+    for (const detail of error.details ?? []) {
+      if (FORM_FIELD_NAMES.has(detail.field)) {
+        nextFieldErrors[detail.field] = detail.message;
+      } else {
+        otherMessages.push(`${detail.field} : ${detail.message}`);
+      }
+    }
+    setFieldErrors(nextFieldErrors);
+    // Si tout est rattaché à un champ, pas de bannière ; sinon on y met ce qui reste (ou le message brut).
+    const hasFieldErrors = Object.keys(nextFieldErrors).length > 0;
+    setErrorMessage(hasFieldErrors ? otherMessages.join(' ; ') : error.message);
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     // 1. Vérification rapide dans le navigateur, sans attendre le serveur.
-    const validationError = validateFormValues(formValues);
-    setErrorMessage(validationError);
-    if (validationError) {
+    const { fieldErrors: clientFieldErrors, bannerError } = validateFormValues(formValues);
+    setFieldErrors(clientFieldErrors);
+    setErrorMessage(bannerError);
+    if (bannerError || Object.keys(clientFieldErrors).length > 0) {
       return;
     }
 
@@ -159,7 +196,7 @@ export default function ProductForm({ initialProduct = EMPTY_PRODUCT, submitLabe
     try {
       await onSubmit(formValuesToProduct(formValues));
     } catch (error) {
-      setErrorMessage(error.message);
+      applyApiError(error);
       // Le formulaire n'est réactivé qu'en cas d'erreur : en cas de succès, la page change.
       setIsSubmitting(false);
     }
@@ -214,6 +251,8 @@ export default function ProductForm({ initialProduct = EMPTY_PRODUCT, submitLabe
         minRows={4}
         value={formValues.description}
         onChange={handleChange}
+        error={Boolean(fieldErrors.description)}
+        helperText={fieldErrors.description}
       />
 
       <div className="product-form-grid">
@@ -238,7 +277,11 @@ export default function ProductForm({ initialProduct = EMPTY_PRODUCT, submitLabe
           name="licence_name"
           value={formValues.licence_name}
           onChange={handleChange}
-          helperText="Choisissez-la dans la liste si elle existe. Une nouvelle licence sera vérifiée par notre équipe."
+          error={Boolean(fieldErrors.licence_name)}
+          helperText={
+            fieldErrors.licence_name ??
+            'Choisissez-la dans la liste si elle existe. Une nouvelle licence sera vérifiée par notre équipe.'
+          }
           slotProps={{ htmlInput: { list: 'licence-suggestions' } }}
         />
         <datalist id="licence-suggestions">
@@ -256,6 +299,8 @@ export default function ProductForm({ initialProduct = EMPTY_PRODUCT, submitLabe
             required={field.required}
             value={formValues[field.name]}
             onChange={handleChange}
+            error={Boolean(fieldErrors[field.name])}
+            helperText={fieldErrors[field.name]}
           />
         ))}
       </div>

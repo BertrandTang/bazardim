@@ -98,6 +98,36 @@ export const openApiDocument = {
         },
       },
     },
+    '/api/auth/forgot-password': {
+      post: {
+        tags: ['Authentification'],
+        summary: 'Demander un lien de réinitialisation du mot de passe',
+        description:
+          'Envoie un e-mail contenant un lien valable 1 h si un compte existe pour cet email. ' +
+          'La réponse est toujours la même (on ne révèle pas si l’email est inscrit).',
+        requestBody: jsonBody(reference('ForgotPasswordInput')),
+        responses: {
+          200: jsonResponse('Message générique (envoyé ou non)', {
+            type: 'object',
+            properties: { message: { type: 'string' } },
+          }),
+          400: invalidData,
+          429: errorResponse('Trop de tentatives'),
+        },
+      },
+    },
+    '/api/auth/reset-password': {
+      post: {
+        tags: ['Authentification'],
+        summary: 'Changer le mot de passe avec le jeton reçu par e-mail',
+        requestBody: jsonBody(reference('ResetPasswordInput')),
+        responses: {
+          204: noContent,
+          400: errorResponse('Jeton invalide ou expiré, ou données invalides'),
+          429: errorResponse('Trop de tentatives'),
+        },
+      },
+    },
     '/api/auth/logout': {
       post: {
         tags: ['Authentification'],
@@ -347,7 +377,11 @@ export const openApiDocument = {
           201: jsonResponse('Commande créée (en attente de paiement)', {
             type: 'object',
             properties: {
-              order_id: { type: 'integer', example: 12 },
+              order_id: {
+                type: 'string',
+                format: 'uuid',
+                description: 'Identifiant public (UUID) de la commande',
+              },
               checkout_url: { type: 'string', example: 'https://checkout.stripe.com/c/pay/cs_test_...' },
             },
           }),
@@ -392,7 +426,15 @@ export const openApiDocument = {
         tags: ['Commandes'],
         summary: 'Une de mes commandes (vérifie le paiement auprès de Stripe si elle est en attente)',
         security: requiresLogin,
-        parameters: [idParameter('id', 'Identifiant de la commande')],
+        parameters: [
+          {
+            name: 'id',
+            in: 'path',
+            required: true,
+            description: 'Identifiant public (UUID) de la commande',
+            schema: { type: 'string', format: 'uuid' },
+          },
+        ],
         responses: { 200: jsonResponse('Commande', reference('Order')), 401: notLoggedIn, 404: notFound },
       },
     },
@@ -590,6 +632,19 @@ export const openApiDocument = {
         required: ['email', 'password'],
         properties: { email: { type: 'string', format: 'email' }, password: { type: 'string' } },
       },
+      ForgotPasswordInput: {
+        type: 'object',
+        required: ['email'],
+        properties: { email: { type: 'string', format: 'email' } },
+      },
+      ResetPasswordInput: {
+        type: 'object',
+        required: ['token', 'password'],
+        properties: {
+          token: { type: 'string', description: 'Jeton reçu par e-mail (64 caractères hexadécimaux)' },
+          password: { type: 'string', minLength: 8, maxLength: 72 },
+        },
+      },
       Account: {
         type: 'object',
         description: 'Compte de l’utilisateur connecté (jamais de mot de passe)',
@@ -722,7 +777,11 @@ export const openApiDocument = {
       Order: {
         type: 'object',
         properties: {
-          id: { type: 'integer' },
+          id: {
+            type: 'string',
+            format: 'uuid',
+            description: 'Identifiant public (UUID), exposé à la place de l’id interne',
+          },
           buyer_id: { type: 'integer', nullable: true },
           status: { type: 'string', enum: ['pending', 'paid'] },
           total_price: { type: 'number', description: 'Montant payé : articles + frais de service', example: 58.98 },

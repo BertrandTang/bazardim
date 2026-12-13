@@ -141,6 +141,7 @@ a aussi été vérifié une fois dans un vrai navigateur, avec l'API et le front
 | Annonce vendue | Le vendeur consulte ses ventes, puis tente de modifier l'annonce | Pseudo de l'acheteur (l'acheteur, lui, n'a aucune vente) ; modification refusée (409) | `orders.test.js` |
 | Expédition | Marquer un article comme expédié : commande non payée, acheteur, visiteur, article inconnu, vendeur (deux fois) | 409 / 404 / 401 / 404 / 200 puis 409 ; adresse visible dans les ventes ; l'acheteur voit la date d'expédition de l'article | `orders.test.js` |
 | Commande (confidentialité) | Un autre utilisateur consulte la commande | 404, n'apparaît pas dans sa liste | `orders.test.js` |
+| Commande (sécurité) | Identifiant public (UUID) exposé dans l'URL et l'API, jamais l'id entier | `order_id` renvoyé = UUID ; `GET /api/orders/:uuid` fonctionne ; impossible de deviner par énumération | `orders.test.js` |
 | Compte | Changer de mot de passe ou d'email sans le mot de passe actuel | 403 | `users.test.js` |
 | Compte | Envoyer `role: admin` | 400 (champ refusé) | `users.test.js` |
 | Compte (RGPD) | Supprimer son compte | Compte, annonces et session supprimés | `users.test.js` |

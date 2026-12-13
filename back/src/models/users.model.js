@@ -15,6 +15,12 @@ export async function findCredentialsByEmail(email) {
   return rows[0] ?? null;
 }
 
+/** Compte (id, pseudo, email) à partir de l'email, ou null. Utilisé pour le mot de passe oublié. */
+export async function findAccountByEmail(email) {
+  const rows = await query('SELECT id, username, email FROM users WHERE email = $1', [email]);
+  return rows[0] ?? null;
+}
+
 export async function findPasswordHashById(userId) {
   const rows = await query('SELECT password_hash FROM users WHERE id = $1', [userId]);
   return rows[0]?.password_hash ?? null;

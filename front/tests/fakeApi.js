@@ -5,14 +5,33 @@
 // mais elles lisent et modifient des données gardées en mémoire (copiées de fixtures.js).
 // Les règles importantes de la vraie API sont reproduites (connexion, droits du propriétaire...).
 // La vraie API est testée de son côté, dans back/tests/.
+import { randomUUID } from 'node:crypto';
 import { buildProductTitle } from '../src/utils/productTitle.js';
 import { computeServiceFee } from '../src/utils/serviceFee.js';
 import { PRODUCTS, TEST_PASSWORD, USERS } from './fixtures.js';
 
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, details = []) {
     super(message);
     this.status = status;
+    this.details = details;
+  }
+}
+
+/**
+ * Reproduit quelques règles de validation de l'API qui renvoient un détail par champ,
+ * pour tester l'affichage des erreurs sous les champs du formulaire de produit.
+ */
+function validateProductFields(productFields) {
+  const details = [];
+  if (productFields.price > 1_000_000) {
+    details.push({ field: 'price', message: 'Trop grand : nombre doit être <=1000000' });
+  }
+  if (productFields.ean_code && !/^(\d{8}|\d{13})$/.test(productFields.ean_code)) {
+    details.push({ field: 'ean_code', message: 'Le code EAN doit contenir 8 ou 13 chiffres' });
+  }
+  if (details.length > 0) {
+    throw new ApiError(400, 'Données invalides.', details);
   }
 }
 
@@ -134,6 +153,28 @@ export async function register({ username, email, password }) {
 
 export async function logout() {
   database.loggedInUserId = null;
+  return null;
+}
+
+/** Demande de réinitialisation : réponse générique ; on garde un faux jeton pour le compte trouvé. */
+export async function forgotPassword(email) {
+  const user = database.users.find((candidate) => candidate.email === email);
+  if (user) {
+    database.resetTokens = database.resetTokens ?? {};
+    database.resetTokens[`token-${user.id}`] = user.id;
+  }
+  return { message: 'Si un compte existe pour cet email, un lien de réinitialisation vient d’être envoyé.' };
+}
+
+/** Réinitialisation : change le mot de passe si le jeton est connu (puis le jeton ne sert plus). */
+export async function resetPassword(token, password) {
+  const userId = database.resetTokens?.[token];
+  if (!userId) {
+    throw new ApiError(400, 'Lien de réinitialisation invalide ou expiré. Refaites une demande.');
+  }
+  const user = database.users.find((candidate) => candidate.id === userId);
+  user.password = password;
+  delete database.resetTokens[token];
   return null;
 }
 
@@ -292,6 +333,7 @@ export function addFakePendingLicence(name) {
 
 export async function createProduct(productFields) {
   const user = getLoggedInUser();
+  validateProductFields(productFields);
   productFields = {
     ...productFields,
     licence_name: resolveLicenceName(productFields.licence_name),
@@ -306,6 +348,7 @@ export async function createProduct(productFields) {
 export async function updateProduct(productId, productFields) {
   const product = findProduct(productId);
   checkOwner(product, getLoggedInUser());
+  validateProductFields(productFields);
   if (product.sold_at) {
     throw new ApiError(409, 'Cette annonce est vendue : elle ne peut plus être modifiée.');
   }
@@ -394,7 +437,8 @@ export async function createOrder({
   const itemsTotalInCents = orderItems.reduce((total, item) => total + Math.round(item.price * 100), 0);
   const serviceFee = computeServiceFee(itemsTotalInCents / 100);
   const order = {
-    id: nextId(database.orders),
+    // Comme la vraie API : l'identifiant exposé est un UUID public, pas un entier qui se suit.
+    id: randomUUID(),
     buyer_id: user.id,
     status: 'pending',
     service_fee: serviceFee,
@@ -407,7 +451,17 @@ export async function createOrder({
     items: orderItems,
   };
   database.orders.push(order);
-  return { order_id: order.id, checkout_url: `https://checkout.stripe.com/c/pay/fausse-session-${order.id}` };
+  // Numéro interne seulement pour fabriquer une fausse URL Stripe lisible dans les tests.
+  database.lastOrderNumber = (database.lastOrderNumber ?? 0) + 1;
+  return {
+    order_id: order.id,
+    checkout_url: `https://checkout.stripe.com/c/pay/fausse-session-${database.lastOrderNumber}`,
+  };
+}
+
+/** Dernière commande créée (utile aux tests, puisque l'identifiant est un UUID non prévisible). */
+export function getLastFakeOrder() {
+  return structuredClone(database.orders.at(-1));
 }
 
 /** Comme l'API : seules les commandes payées sont listées. */
@@ -458,7 +512,8 @@ export async function markItemAsShipped(orderItemId) {
 
 export async function fetchOrder(orderId) {
   const user = getLoggedInUser();
-  const order = database.orders.find((candidate) => candidate.id === Number(orderId) && candidate.buyer_id === user.id);
+  // L'identifiant est un UUID (texte) : on compare directement, sans conversion en nombre.
+  const order = database.orders.find((candidate) => candidate.id === orderId && candidate.buyer_id === user.id);
   if (!order) {
     throw new ApiError(404, 'Commande introuvable.');
   }

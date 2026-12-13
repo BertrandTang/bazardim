@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Button from '@mui/material/Button';
 import AddToCartButton from '../../components/AddToCartButton/AddToCartButton.jsx';
+import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog.jsx';
 import MessageForm from '../../components/MessageForm/MessageForm.jsx';
 import PageMetadata from '../../components/PageMetadata/PageMetadata.jsx';
 import ProductForm from '../../components/ProductForm/ProductForm.jsx';
@@ -66,6 +67,8 @@ export default function Product() {
   // dans ce cas on démarre directement en mode édition.
   const [isEditing, setIsEditing] = useState(searchParams.get('edit') === '1');
   const [deleteError, setDeleteError] = useState('');
+  // Fenêtre de confirmation de suppression (à la place de l'alerte du navigateur).
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
   const product = findProductById(id);
 
@@ -93,13 +96,8 @@ export default function Product() {
     setIsEditing(false);
   }
 
-  async function handleDelete() {
-    const confirmationMessage = isOwner
-      ? 'Voulez-vous vraiment supprimer cette annonce ?'
-      : `Supprimer l'annonce de ${product.owner_username} ? Cette action est définitive.`;
-    if (!window.confirm(confirmationMessage)) {
-      return;
-    }
+  async function handleConfirmDelete() {
+    setIsConfirmingDelete(false);
     try {
       await deleteProduct(product.id);
       // Le vendeur retourne à ses annonces ; l'administrateur, à l'accueil.
@@ -204,7 +202,7 @@ export default function Product() {
                       Modifier
                     </Button>
                   )}
-                  <Button variant="outlined" color="error" onClick={handleDelete}>
+                  <Button variant="outlined" color="error" onClick={() => setIsConfirmingDelete(true)}>
                     Supprimer
                   </Button>
                 </>
@@ -213,7 +211,7 @@ export default function Product() {
                 !product.sold_at && <AddToCartButton productId={product.id} />
               )}
               {canModerate && (
-                <Button variant="outlined" color="error" onClick={handleDelete}>
+                <Button variant="outlined" color="error" onClick={() => setIsConfirmingDelete(true)}>
                   Supprimer (modération)
                 </Button>
               )}
@@ -223,6 +221,18 @@ export default function Product() {
                 {deleteError}
               </p>
             )}
+            <ConfirmDialog
+              open={isConfirmingDelete}
+              title="Supprimer cette annonce ?"
+              confirmLabel="Supprimer"
+              confirmColor="error"
+              onConfirm={handleConfirmDelete}
+              onClose={() => setIsConfirmingDelete(false)}
+            >
+              {isOwner
+                ? 'Cette action est définitive : l’annonce sera retirée du site.'
+                : `Supprimer l’annonce de ${product.owner_username} ? Cette action est définitive.`}
+            </ConfirmDialog>
           </>
         )}
 

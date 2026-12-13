@@ -19,6 +19,8 @@ export default function Auth() {
 
   // Si l'utilisateur a été redirigé ici par RequireAuth, on le renvoie ensuite vers la page demandée.
   const redirectPath = location.state?.from?.pathname ?? '/profile';
+  // Message de succès éventuel (ex : après avoir réinitialisé son mot de passe).
+  const notice = location.state?.notice;
 
   // "async" : on attend la réponse de l'API avant de continuer (mot-clé await).
   async function handleSubmit(event) {
@@ -43,6 +45,12 @@ export default function Auth() {
           Connecte-toi pour accéder à ton compte BAZARDIM.
         </Typography>
 
+        {notice && (
+          <Alert severity="success" sx={{ mb: 2 }}>
+            {notice}
+          </Alert>
+        )}
+
         <Box component="form" onSubmit={handleSubmit} noValidate>
           <Stack spacing={2.5}>
             <TextField
@@ -66,6 +74,9 @@ export default function Auth() {
             <Button type="submit" variant="contained" size="large" fullWidth>
               Se connecter
             </Button>
+            <Typography variant="body2" align="center">
+              <Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
+            </Typography>
             <Typography variant="body2" align="center">
               Pas encore de compte ? <Link to="/signup">Inscris-toi</Link>
             </Typography>

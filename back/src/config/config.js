@@ -18,6 +18,15 @@ const environmentSchema = z
     STRIPE_SECRET_KEY: z.string().startsWith('sk_test_', 'doit être une clé de test Stripe (sk_test_...)'),
     // Secret du webhook Stripe (facultatif en local : voir back/README.md).
     STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_', 'doit commencer par whsec_').optional(),
+    // Envoi d'e-mails (bienvenue, mot de passe oublié) par SMTP. Tout est facultatif :
+    // sans serveur SMTP configuré, les e-mails sont écrits dans la console (pratique en local).
+    // En production, remplir ces variables avec la boîte OVH (voir .env.example et docs/deploiement.md).
+    SMTP_HOST: z.string().optional(),
+    SMTP_PORT: z.coerce.number().int().positive().default(465),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASSWORD: z.string().optional(),
+    // Adresse affichée comme expéditeur (ex : "Bazardim <contact@bazardim.fr>").
+    EMAIL_FROM: z.string().optional(),
   })
   // En production, FRONT_URL doit être la vraie adresse du site, en HTTPS : elle sert à CORS,
   // aux pages de retour de Stripe et au sitemap. Oublier de la définir casserait tout en silence.

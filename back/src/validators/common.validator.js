@@ -8,6 +8,9 @@ z.config(z.locales.fr());
 /** Identifiant numérique venant de l'URL (toujours du texte, ex : "12") converti en nombre. */
 export const idSchema = z.coerce.number().int().positive();
 
+/** Identifiant public (UUID) exposé dans les URL, ex : les commandes. */
+export const uuidSchema = z.uuid('Identifiant invalide.');
+
 export const usernameSchema = z.string().trim().min(3).max(30);
 
 /** Email nettoyé (espaces retirés, minuscules) puis vérifié. */

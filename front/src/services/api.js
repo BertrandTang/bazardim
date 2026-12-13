@@ -6,11 +6,16 @@
 // En développement, Vite redirige /api vers http://localhost:3000 (voir vite.config.js).
 const API_URL = '/api';
 
-/** Erreur renvoyée par l'API, avec son code HTTP (401, 404...) et un message lisible. */
+/**
+ * Erreur renvoyée par l'API, avec son code HTTP (401, 404...) et un message lisible.
+ * `details` contient, le cas échéant, le détail par champ ([{ field, message }]) :
+ * les formulaires peuvent ainsi afficher chaque erreur sous le champ concerné.
+ */
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, details = []) {
     super(message);
     this.status = status;
+    this.details = details;
   }
 }
 
@@ -50,7 +55,7 @@ async function request(path, { method = 'GET', body } = {}) {
 
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new ApiError(response.status, buildErrorMessage(data, response.status));
+    throw new ApiError(response.status, buildErrorMessage(data, response.status), data?.details ?? []);
   }
   return data;
 }
@@ -87,6 +92,16 @@ export function register({ username, email, password }) {
 
 export function logout() {
   return request('/auth/logout', { method: 'POST' });
+}
+
+/** Demande un lien de réinitialisation du mot de passe. Renvoie { message } (toujours le même). */
+export function forgotPassword(email) {
+  return request('/auth/forgot-password', { method: 'POST', body: { email } });
+}
+
+/** Change le mot de passe à partir du jeton reçu par e-mail. */
+export function resetPassword(token, password) {
+  return request('/auth/reset-password', { method: 'POST', body: { token, password } });
 }
 
 /** Profil public d'un vendeur (sans son email). */

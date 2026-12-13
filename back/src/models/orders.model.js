@@ -4,7 +4,7 @@ import { query, withTransaction } from '../config/database.js';
 // dans un tableau JSON "items" ; FILTER ignore la ligne vide d'une commande sans article.
 const ORDER_SELECT = `
   SELECT
-    orders.id,
+    orders.public_id AS id,
     orders.buyer_id,
     orders.status,
     orders.total_price,
@@ -32,26 +32,27 @@ const ORDER_SELECT = `
 
 /**
  * Crée une commande "en attente de paiement" et ses articles, dans une transaction
- * (soit tout est enregistré, soit rien). Retourne l'id de la commande.
+ * (soit tout est enregistré, soit rien). Retourne l'id interne (entier, privé) et
+ * l'identifiant public (UUID) de la commande.
  */
 export async function insertOrder({ buyerId, shipping, totalPrice, serviceFee, lines }) {
   return withTransaction(async (transactionQuery) => {
     const rows = await transactionQuery(
       `INSERT INTO orders (buyer_id, shipping_name, shipping_phone, shipping_address, total_price, service_fee)
        VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING id`,
+       RETURNING id, public_id`,
       [buyerId, shipping.name, shipping.phone, shipping.address, totalPrice, serviceFee],
     );
-    const orderId = rows[0].id;
+    const { id, public_id: publicId } = rows[0];
 
     for (const line of lines) {
       await transactionQuery(
         `INSERT INTO order_items (order_id, product_id, product_title, price)
          VALUES ($1, $2, $3, $4)`,
-        [orderId, line.productId, line.productTitle, line.price],
+        [id, line.productId, line.productTitle, line.price],
       );
     }
-    return orderId;
+    return { id, publicId };
   });
 }
 
@@ -90,8 +91,9 @@ export async function deleteOrderById(orderId) {
   await query('DELETE FROM orders WHERE id = $1', [orderId]);
 }
 
-export async function findOrderById(orderId) {
-  const rows = await query(`${ORDER_SELECT} WHERE orders.id = $1 GROUP BY orders.id`, [orderId]);
+/** Commande à partir de son identifiant public (UUID), celui exposé dans les URL. */
+export async function findOrderByPublicId(publicId) {
+  const rows = await query(`${ORDER_SELECT} WHERE orders.public_id = $1 GROUP BY orders.id`, [publicId]);
   return rows[0] ?? null;
 }
 
