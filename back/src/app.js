@@ -23,6 +23,14 @@ import usersRoutes from './routes/users.routes.js';
 // l'importer et lui envoyer des requêtes directement (voir server.js pour le démarrage).
 const app = express();
 
+// En production, l'API est derrière un serveur web (Caddy) qui lui transmet les requêtes.
+// « trust proxy » lui fait lire la vraie adresse IP du visiteur dans l'en-tête X-Forwarded-For :
+// sans cela, tous les visiteurs auraient l'adresse de Caddy et partageraient la même limite
+// de tentatives de connexion (voir routes/auth.routes.js).
+if (config.isProduction) {
+  app.set('trust proxy', 1);
+}
+
 // ----- Middlewares : exécutés dans cet ordre pour chaque requête -----
 
 // Ajoute des en-têtes HTTP de sécurité (protection contre le clickjacking, le "sniffing" MIME...).

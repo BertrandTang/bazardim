@@ -8,12 +8,18 @@
 #                            -> démarre AUSSI l'API dans un conteneur (image construite avec back/Dockerfile).
 #                               ⚠️ Arrêter d'abord `npm run dev` dans back/ : les deux utilisent le port 3000.
 #
+#   docker compose --profile prod up -d --build
+#                            -> PRODUCTION (sur le serveur) : base + API + Caddy, le serveur web qui sert
+#                               le site en HTTPS. Voir docs/deploiement.md.
+#
 # Le mot de passe n'est PAS écrit ici : Docker Compose le lit dans le fichier .env
 # placé à côté de ce fichier (ignoré par Git). Voir .env.example.
 services:
   database:
     image: postgres:17-alpine
     container_name: bazardim_database
+    # Redémarre tout seul après un plantage ou un redémarrage du serveur.
+    restart: unless-stopped
     environment:
       POSTGRES_USER: bazardim
       # ":?" arrête Docker Compose avec ce message si la variable n'est pas définie.
@@ -40,7 +46,8 @@ services:
   api:
     build: ./back
     container_name: bazardim_api
-    profiles: ['api']
+    profiles: ['api', 'prod']
+    restart: unless-stopped
     # On attend que la base soit prête (healthcheck ci-dessus) avant de démarrer l'API.
     depends_on:
       database:
@@ -57,6 +64,32 @@ services:
       # Les images envoyées par les utilisateurs survivent à la reconstruction du conteneur.
       - uploads_data:/app/uploads
 
+  # Serveur web de production : HTTPS automatique, fichiers du front, et relais vers l'API.
+  # Image construite avec front/Dockerfile (build de Vite + Caddyfile).
+  web:
+    build: ./front
+    container_name: bazardim_web
+    profiles: ['prod']
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      # Nom de domaine du site, lu dans le .env à la racine (ex : bazardim.fr).
+      # Valeur par défaut "localhost" : pour essayer l'image sur son ordinateur (certificat local).
+      # Pas de ":?" ici : il bloquerait aussi `docker compose up -d` en développement.
+      SITE_DOMAIN: ${SITE_DOMAIN:-localhost}
+    ports:
+      # Seuls ports ouverts sur Internet : HTTP (redirigé vers HTTPS) et HTTPS (443/udp : HTTP/3).
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      # Certificats HTTPS : conservés, pour ne pas en redemander un à chaque redémarrage.
+      - caddy_data:/data
+      - caddy_config:/config
+
 volumes:
   database_data:
   uploads_data:
+  caddy_data:
+  caddy_config:

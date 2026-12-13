@@ -103,7 +103,8 @@ export default function PrivacyPolicy() {
           livraison dans le panier, le texte saisi lui est envoyé pour proposer des adresses existantes.
         </li>
         <li>
-          <strong>Hébergeur</strong> : {LEGAL_INFORMATION.hostName}, qui stocke les données du site.
+          <strong>Hébergeur</strong> : {LEGAL_INFORMATION.hostName}, qui stocke les données du site sur ses serveurs
+          situés en France.
         </li>
       </ul>
 

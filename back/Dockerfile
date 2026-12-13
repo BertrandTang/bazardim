@@ -22,8 +22,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
-# 2. Puis le code de l'API.
+# 2. Puis le code de l'API, et le dossier database (schéma SQL et données de démonstration),
+#    pour pouvoir initialiser la base du serveur une seule fois (voir docs/deploiement.md).
 COPY src ./src
+COPY database ./database
 
 # Dossiers où l'API écrit (images envoyées, fichiers de log), donnés à l'utilisateur "node".
 RUN mkdir -p uploads logs && chown node:node uploads logs
