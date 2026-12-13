@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Button, Stack, TextField, Typography } from '@mui/material';
 import DeleteAccountDialog from '../../components/DeleteAccountDialog/DeleteAccountDialog.jsx';
 import ImageUploadField from '../../components/ImageUploadField/ImageUploadField.jsx';
@@ -13,21 +13,29 @@ import { useProducts } from '../../context/ProductsContext.jsx';
 import { fetchOrders, fetchSales, markItemAsShipped } from '../../services/api.js';
 import './Profile.css';
 
-// Onglets du menu latéral. `component` est le composant affiché quand l'onglet est actif
-// (ils sont définis plus bas dans ce fichier).
+// Onglets du menu latéral. Chaque onglet a sa propre adresse (ex : /profile/my-products) :
+// on peut la partager, la mettre en favori, et le bouton « Retour » du navigateur fonctionne.
+// `component` est le composant affiché quand l'onglet est actif (définis plus bas dans ce fichier).
 const SECTIONS = [
-  { id: 'settings', label: 'Profil', component: SettingsSection },
-  { id: 'products', label: 'Mes produits', component: MyProductsSection },
-  { id: 'likes', label: 'Mes likes', component: MyLikesSection },
-  { id: 'orders', label: 'Mes commandes', component: MyOrdersSection },
+  { path: '/profile', label: 'Profil', component: SettingsSection },
+  { path: '/profile/my-products', label: 'Mes produits', component: MyProductsSection },
+  { path: '/profile/likes', label: 'Mes likes', component: MyLikesSection },
+  { path: '/profile/orders', label: 'Mes commandes', component: MyOrdersSection },
 ];
 
 /** Page "Mon profil" (réservée aux utilisateurs connectés, voir RequireAuth). */
 export default function Profile() {
   const { logout } = useAuth();
-  const [activeSectionId, setActiveSectionId] = useState('settings');
+  // Partie facultative de l'adresse (route "/profile/:section?") : "my-products" pour /profile/my-products,
+  // undefined pour /profile.
+  const { section } = useParams();
+  const activePath = section ? `/profile/${section}` : '/profile';
+  const activeSection = SECTIONS.find((candidate) => candidate.path === activePath);
 
-  const activeSection = SECTIONS.find((section) => section.id === activeSectionId);
+  // Adresse inconnue (ex : /profile/nimporte-quoi) : retour sur l'onglet « Profil ».
+  if (!activeSection) {
+    return <Navigate to="/profile" replace />;
+  }
   // Une variable dont le nom commence par une majuscule peut être utilisée comme une balise JSX.
   const ActiveSectionComponent = activeSection.component;
 
@@ -38,14 +46,16 @@ export default function Profile() {
         {/* useFlexGap : l'espacement utilise "gap", ce qui permet de passer les boutons
             en ligne sur mobile (voir Profile.css). */}
         <Stack spacing={1} useFlexGap className="profile-sidebar-buttons">
-          {SECTIONS.map((section) => (
+          {/* component={Link} : le bouton Material UI devient un vrai lien vers l'adresse de l'onglet. */}
+          {SECTIONS.map((sectionItem) => (
             <Button
-              key={section.id}
-              variant={section.id === activeSectionId ? 'contained' : 'text'}
-              aria-current={section.id === activeSectionId ? 'page' : undefined}
-              onClick={() => setActiveSectionId(section.id)}
+              key={sectionItem.path}
+              component={Link}
+              to={sectionItem.path}
+              variant={sectionItem === activeSection ? 'contained' : 'text'}
+              aria-current={sectionItem === activeSection ? 'page' : undefined}
             >
-              {section.label}
+              {sectionItem.label}
             </Button>
           ))}
           <Button color="error" onClick={logout}>

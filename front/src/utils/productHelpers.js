@@ -1,3 +1,5 @@
+import { CATEGORIES } from '../data/categories.js';
+
 // Nombre d'images de démonstration disponibles dans /public/img (img_1.jpg à img_11.jpg).
 const DEMO_IMAGE_COUNT = 11;
 
@@ -44,4 +46,24 @@ export function getImageObjectPosition(product) {
  */
 export function formatPrice(price) {
   return `${Number(price).toFixed(2)} €`;
+}
+
+/**
+ * Adresse de la liste d'annonces correspondant à une étiquette de produit :
+ * - catégorie → sa page (ex : /statue) ;
+ * - licence → /licences?licence=One%20Piece ;
+ * - personnage ou tag → une recherche (?q=luffy), qui porte aussi sur les tags.
+ *
+ * @param {'category'|'licence'|'character'|'custom'} type - Type d'étiquette.
+ * @param {string} value - Texte de l'étiquette.
+ * @returns {string} L'adresse à ouvrir.
+ */
+export function getLabelUrl(type, value) {
+  if (type === 'category') {
+    return CATEGORIES.find((category) => category.value === value)?.path ?? '/';
+  }
+  if (type === 'licence') {
+    return `/licences?licence=${encodeURIComponent(value)}`;
+  }
+  return `/?q=${encodeURIComponent(value)}`;
 }

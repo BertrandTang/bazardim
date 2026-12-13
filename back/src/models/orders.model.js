@@ -95,10 +95,16 @@ export async function findOrderById(orderId) {
   return rows[0] ?? null;
 }
 
-/** Commandes d'un acheteur, de la plus récente à la plus ancienne. */
+/**
+ * Commandes payées d'un acheteur, de la plus récente à la plus ancienne.
+ * Une commande « en attente » (paiement abandonné sur Stripe) n'est pas montrée :
+ * comme sur la plupart des sites marchands, une commande n'existe pour l'acheteur qu'une fois payée.
+ * Son panier, lui, est resté intact : il peut recommander.
+ */
 export async function findOrdersByBuyer(buyerId) {
   return query(
-    `${ORDER_SELECT} WHERE orders.buyer_id = $1 GROUP BY orders.id ORDER BY orders.created_at DESC, orders.id DESC`,
+    `${ORDER_SELECT} WHERE orders.buyer_id = $1 AND orders.status = 'paid'
+     GROUP BY orders.id ORDER BY orders.created_at DESC, orders.id DESC`,
     [buyerId],
   );
 }

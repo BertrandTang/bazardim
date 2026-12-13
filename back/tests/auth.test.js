@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { query } from '../src/config/database.js';
 import { TEST_PASSWORD, anonymous, createLoggedInUser, useEmptyDatabase } from './helpers.js';
 
 useEmptyDatabase();
@@ -84,6 +85,15 @@ describe('GET /api/auth/me et POST /api/auth/logout', () => {
     const forgedCookie = 'bazardim_token=faux.jeton.signature';
     expect((await anonymous().get('/api/auth/me').set('Cookie', forgedCookie).expect(200)).body).toBeNull();
     const response = await anonymous().get('/api/likes').set('Cookie', forgedCookie).expect(401);
+    expect(response.body.error).toContain('Session expirée');
+  });
+
+  it('refuse un jeton créé avant le compte (ancien compte du même numéro, base réinitialisée)', async () => {
+    const { agent, user } = await createLoggedInUser();
+    // On simule un compte créé après le jeton, comme après une réinitialisation de la base.
+    await query("UPDATE users SET created_at = now() + interval '1 minute' WHERE id = $1", [user.id]);
+    expect((await agent.get('/api/auth/me').expect(200)).body).toBeNull();
+    const response = await agent.get('/api/likes').expect(401);
     expect(response.body.error).toContain('Session expirée');
   });
 

@@ -323,13 +323,16 @@ export const openApiDocument = {
     '/api/orders': {
       get: {
         tags: ['Commandes'],
-        summary: 'Mes commandes',
+        summary: 'Mes commandes (payées uniquement)',
         security: requiresLogin,
         responses: {
-          200: jsonResponse('Commandes, de la plus récente à la plus ancienne', {
-            type: 'array',
-            items: reference('Order'),
-          }),
+          200: jsonResponse(
+            'Commandes payées, de la plus récente à la plus ancienne (un paiement abandonné n’apparaît pas)',
+            {
+              type: 'array',
+              items: reference('Order'),
+            },
+          ),
           401: notLoggedIn,
         },
       },

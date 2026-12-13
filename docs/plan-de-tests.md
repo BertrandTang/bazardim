@@ -40,6 +40,9 @@ a aussi été vérifié une fois dans un vrai navigateur, avec l'API et le front
 | Recherche | Taper « luffy » + Entrée dans la barre | Adresse `/?q=luffy` | Composant | `components.test.jsx` |
 | Recherche | Ouvrir `/?q=vegeta` | « 1 résultat(s) pour « vegeta » » | Intégration | `pages.test.jsx` |
 | Recherche | Licence inconnue | Message « Aucun produit ne correspond » | Intégration | `pages.test.jsx` |
+| Filtres | `/?fabricant=MegaHouse` | Les annonces « MegaHouse » et « Megahouse » (majuscules ignorées) | Intégration | `pages.test.jsx` |
+| Filtres | Prix max 60 €, puis tri par prix croissant / décroissant, puis « Effacer les filtres » | Bonnes annonces dans le bon ordre, filtres gardés dans l'adresse, liste complète | Intégration | `pages.test.jsx` |
+| Fiche produit | Clic sur une étiquette | Catégorie → sa page, licence → `/licences?licence=…`, personnage ou tag → recherche | Intégration | `pages.test.jsx` |
 | Navigation | Menu Catégories : Entrée puis Échap | Menu ouvert puis fermé, focus rendu au bouton | Composant | `components.test.jsx` |
 | Navigation | Adresse inexistante | Page 404 avec lien vers l'accueil | Composant | `pages.test.jsx` |
 | Connexion | Mauvais mot de passe | Message d'erreur renvoyé par l'API | Intégration | `pages.test.jsx` |
@@ -68,10 +71,11 @@ a aussi été vérifié une fois dans un vrai navigateur, avec l'API et le front
 | Messagerie | Répondre à un message reçu | Réponse envoyée, message marqué lu, visible dans « Envoyés » | Intégration | `pages.test.jsx` |
 | Messagerie | Annonce supprimée, boîte vide | « annonce supprimée », « Aucun message. » | Intégration | `pages.test.jsx` |
 | Commande | Visiteur dans le panier | Lien « Se connecter pour commander » | Intégration | `pages.test.jsx` |
-| Commande | Sans adresse, puis avec adresse | Bouton désactivé, puis redirection vers la page de paiement Stripe | Intégration | `pages.test.jsx` |
+| Commande | Rien de renseigné, puis destinataire et adresse complets | Erreur sous chaque champ manquant, puis redirection vers la page de paiement Stripe | Intégration | `pages.test.jsx` |
+| Commande | Téléphone invalide (« azerty ») | Message sous le champ Téléphone, aucune commande ; il disparaît à la correction | Intégration | `pages.test.jsx` |
 | Commande | Acheter sa propre annonce | Message de refus de l'API | Intégration | `pages.test.jsx` |
 | Paiement | Retour de Stripe : en attente puis payé | « Vérifier à nouveau », puis « Merci », panier vidé | Intégration | `pages.test.jsx` |
-| Commande | Commande inconnue / onglet « Mes commandes » | « Commande introuvable » / liste avec le total | Intégration | `pages.test.jsx` |
+| Commande | Commande inconnue / onglet « Mes commandes » | « Commande introuvable » / paiement abandonné non listé, commande payée listée avec le total | Intégration | `pages.test.jsx` |
 | Appels à l'API | Erreur de validation, réponse vide, serveur injoignable, visiteur non connecté | Message lisible, pas de plantage ; visiteur = `null` | Unitaire | `api.test.js` |
 | Panier | Ajouter deux fois la même annonce | Ajoutée une seule fois, bouton « DANS LE PANIER » (pièce unique) | Unitaire / Composant | `contexts.test.jsx`, `components.test.jsx` |
 | Panier | Afficher, retirer une annonce, vider | Détail articles / frais de service / total recalculé, pas de boutons de quantité | Intégration | `pages.test.jsx` |
@@ -87,6 +91,7 @@ a aussi été vérifié une fois dans un vrai navigateur, avec l'API et le front
 | Suppression du compte (RGPD) | Pop-up : mot mal recopié, mauvais mot de passe, puis tout correct | Bouton désactivé, refus de l'API, puis compte supprimé et retour à l'accueil | Intégration | `pages.test.jsx` |
 | Suppression du compte (RGPD) | Bouton « Annuler » | Pop-up fermée, compte intact | Intégration | `pages.test.jsx` |
 | Profil | Onglets produits / likes | Bonnes listes affichées | Intégration | `pages.test.jsx` |
+| Profil | Ouvrir `/profile/likes`, puis `/profile/nimporte-quoi` | Onglet « Mes likes » ouvert ; retour sur `/profile` | Intégration | `pages.test.jsx` |
 | RGPD | Profil public d'un vendeur | L'email n'est pas affiché | Intégration | `pages.test.jsx` |
 | Modération des licences | Utilisateur ; admin : valider, fusionner, ajouter / supprimer un synonyme | « Réservé aux administrateurs. » ; licence déplacée dans « validées » ; doublon fusionné avec synonyme affiché ; synonyme ajouté puis retiré | Intégration | `pages.test.jsx` |
 | Barre de navigation | Lien « Admin » | Visible seulement pour un administrateur | Composant | `components.test.jsx` |
@@ -110,6 +115,7 @@ a aussi été vérifié une fois dans un vrai navigateur, avec l'API et le front
 | Licences (admin) | Ajouter / supprimer un synonyme, doublons | 201 puis rangement automatique ; 409 si déjà utilisé (nom ou synonyme) ; 204 puis 404 | `licences.test.js` |
 | Titre automatique | Annonce avec un titre envoyé, sans édition, personnage seul ; modification ; sans personnage | Titre envoyé ignoré, « Type – Personnage – Édition / Fabricant » ; recalculé à la modification ; 400 « Le personnage est obligatoire. » | `products.test.js` |
 | Session | Sans cookie, jeton falsifié, après déconnexion | `GET /api/auth/me` renvoie `null` (un visiteur n'est pas une erreur) ; une route protégée répond 401 | `auth.test.js` |
+| Session | Jeton créé avant le compte (ancien compte du même numéro, base réinitialisée) | `null`, puis 401 « Session expirée » : le nouveau compte reste protégé | `auth.test.js` |
 | Produits | Créer une annonce | 201, appartient à l'utilisateur connecté | `products.test.js` |
 | Produits | Prix négatif, catégorie inconnue, image `javascript:` | 400 | `products.test.js` |
 | Produits | Filtres catégorie, licence, recherche, vendeur, pagination | Seuls les bons produits | `products.test.js` |
@@ -129,7 +135,7 @@ a aussi été vérifié une fois dans un vrai navigateur, avec l'API et le front
 | Commande | Prix ou frais envoyés par le navigateur | Ignorés : le total et les frais sont calculés par le serveur | `orders.test.js` |
 | Commande | Panier vide, adresse manquante, même annonce deux fois, produit inexistant, sa propre annonce | 400 / 400 / 400 / 404 / 400, Stripe jamais appelé | `orders.test.js` |
 | Commande | Stripe indisponible | 502 et commande supprimée | `orders.test.js` |
-| Paiement | Relire une commande en attente | Payée si Stripe confirme le paiement | `orders.test.js` |
+| Paiement | Relire une commande en attente, puis la liste « Mes commandes » | Payée si Stripe confirme le paiement ; absente de la liste tant qu'elle n'est pas payée | `orders.test.js` |
 | Paiement | Webhook avec une signature invalide / valide | 400 / commande payée et produits marqués vendus | `orders.test.js` |
 | Annonce vendue | Paiement confirmé, puis nouvelle commande du même produit | `sold_at` rempli, puis 409 « vient d'être vendu » | `orders.test.js` |
 | Annonce vendue | Le vendeur consulte ses ventes, puis tente de modifier l'annonce | Pseudo de l'acheteur (l'acheteur, lui, n'a aucune vente) ; modification refusée (409) | `orders.test.js` |

@@ -53,6 +53,13 @@ async function readSession(request) {
   if (!user) {
     return { user: null, reason: 'Ce compte n’existe plus.' };
   }
+  // Un jeton créé AVANT le compte appartenait à un ancien compte qui portait le même numéro
+  // (base réinitialisée, numéros repartis de 1) : il ne doit pas ouvrir ce nouveau compte.
+  // iat (« issued at ») est en secondes : on compare à la seconde près, car le jeton d'une inscription
+  // est créé juste après le compte, parfois dans la même seconde.
+  if (payload.iat < Math.floor(new Date(user.created_at).getTime() / 1000)) {
+    return { user: null, reason: 'Session expirée ou invalide, reconnectez-vous.' };
+  }
   return { user };
 }
 

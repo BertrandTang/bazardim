@@ -12,6 +12,24 @@ import { formatPrice, getProductImage } from '../../utils/productHelpers.js';
 import { computeServiceFee, SERVICE_FEE_DESCRIPTION } from '../../utils/serviceFee.js';
 import './Cart.css';
 
+// Même règle que l'API (back/src/validators/orders.validator.js) : 06 12 34 56 78, 0612345678, +33 6 12 34 56 78...
+const FRENCH_PHONE_PATTERN = /^(?:\+33 ?|0)[1-9](?:[ .-]?\d{2}){4}$/;
+
+/** Vérifie la livraison avant d'appeler l'API : chaque erreur s'affiche sous son champ. */
+function validateShipping(shippingName, shippingPhone, shippingAddress) {
+  const errors = {};
+  if (shippingName.trim().length < 2) {
+    errors.name = 'Indiquez le nom et le prénom du destinataire.';
+  }
+  if (!FRENCH_PHONE_PATTERN.test(shippingPhone.trim())) {
+    errors.phone = 'Numéro de téléphone invalide (exemple : 06 12 34 56 78).';
+  }
+  if (!shippingAddress) {
+    errors.address = 'Choisissez l’adresse de livraison dans la liste.';
+  }
+  return errors;
+}
+
 /** Page panier : liste des articles, adresse de livraison et total de la commande (frais de service compris). */
 export default function Cart() {
   const { currentUser } = useAuth();
@@ -21,9 +39,9 @@ export default function Cart() {
   // Destinataire du colis : gardés seulement le temps de la page (pas dans le navigateur).
   const [shippingName, setShippingName] = useState('');
   const [shippingPhone, setShippingPhone] = useState('');
-  // Le bouton « Commander » reste désactivé tant que la livraison n'est pas complète.
-  // Le format du téléphone est vérifié par l'API, qui renvoie un message clair s'il est invalide.
-  const isShippingComplete = Boolean(shippingName.trim() && shippingPhone.trim() && shippingAddress);
+  // Erreurs affichées sous les champs de livraison ({ name, phone, address }) : vérifiées au clic
+  // sur « Commander », puis de nouveau par l'API.
+  const [fieldErrors, setFieldErrors] = useState({});
   const [orderError, setOrderError] = useState('');
   // Vrai pendant la création de la commande : évite un double clic sur "Commander".
   const [isOrdering, setIsOrdering] = useState(false);
@@ -37,6 +55,11 @@ export default function Cart() {
    */
   async function handleOrder() {
     setOrderError('');
+    const errors = validateShipping(shippingName, shippingPhone, shippingAddress);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
     setIsOrdering(true);
     try {
       const { checkout_url: checkoutUrl } = await createOrder({
@@ -108,20 +131,36 @@ export default function Cart() {
             label="Nom et prénom du destinataire"
             autoComplete="name"
             required
+            error={Boolean(fieldErrors.name)}
+            helperText={fieldErrors.name}
             value={shippingName}
-            onChange={(event) => setShippingName(event.target.value)}
+            onChange={(event) => {
+              setShippingName(event.target.value);
+              setFieldErrors((previousErrors) => ({ ...previousErrors, name: undefined }));
+            }}
           />
           <TextField
             label="Téléphone"
             type="tel"
             autoComplete="tel"
-            helperText="Pour le transporteur (ex : 06 12 34 56 78)"
             required
+            error={Boolean(fieldErrors.phone)}
+            helperText={fieldErrors.phone ?? 'Pour le transporteur (ex : 06 12 34 56 78)'}
             value={shippingPhone}
-            onChange={(event) => setShippingPhone(event.target.value)}
+            onChange={(event) => {
+              setShippingPhone(event.target.value);
+              setFieldErrors((previousErrors) => ({ ...previousErrors, phone: undefined }));
+            }}
           />
         </div>
-        <AddressAutocomplete value={shippingAddress} onChange={setShippingAddress} />
+        <AddressAutocomplete
+          value={shippingAddress}
+          error={fieldErrors.address}
+          onChange={(address) => {
+            setShippingAddress(address);
+            setFieldErrors((previousErrors) => ({ ...previousErrors, address: undefined }));
+          }}
+        />
       </section>
 
       <div className="cart-summary">
@@ -141,12 +180,7 @@ export default function Cart() {
           </div>
         </dl>
         {currentUser ? (
-          <button
-            type="button"
-            className="cart-checkout-button"
-            onClick={handleOrder}
-            disabled={!isShippingComplete || isOrdering}
-          >
+          <button type="button" className="cart-checkout-button" onClick={handleOrder} disabled={isOrdering}>
             {isOrdering ? 'Redirection vers le paiement…' : 'Commander et payer'}
           </button>
         ) : (
@@ -156,9 +190,6 @@ export default function Cart() {
           </Link>
         )}
       </div>
-      {currentUser && !isShippingComplete && (
-        <p className="cart-hint">Renseignez le destinataire, son téléphone et l’adresse de livraison pour commander.</p>
-      )}
       {orderError && (
         <p className="form-error" role="alert">
           {orderError}
