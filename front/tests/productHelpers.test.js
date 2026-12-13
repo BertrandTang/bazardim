@@ -24,8 +24,14 @@ describe('getProductImage', () => {
 });
 
 describe('formatPrice', () => {
-  it('affiche toujours deux décimales et le symbole euro', () => {
-    expect(formatPrice(59.9)).toBe('59.90 €');
-    expect(formatPrice('12')).toBe('12.00 €');
+  // Format français : virgule décimale, et espace pour séparer les milliers.
+  // (L'espace inséré par Intl est une espace insécable, d'où le \s dans les expressions.)
+  it('affiche deux décimales, une virgule et le symbole euro', () => {
+    expect(formatPrice(59.9)).toMatch(/^59,90\s€$/);
+    expect(formatPrice('12')).toMatch(/^12,00\s€$/);
+  });
+
+  it('sépare les milliers par une espace', () => {
+    expect(formatPrice(10000)).toMatch(/^10\s000,00\s€$/);
   });
 });

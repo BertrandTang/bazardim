@@ -39,13 +39,16 @@ export function getImageObjectPosition(product) {
 }
 
 /**
- * Formate un prix pour l'affichage : 59.9 devient "59.90 €".
+ * Formate un prix au format français : 59.9 → « 59,90 € », 10000 → « 10 000,00 € »
+ * (virgule décimale et espace pour les milliers).
  *
  * @param {number} price - Le prix en euros.
  * @returns {string} Le prix formaté.
  */
+const euroFormatter = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+
 export function formatPrice(price) {
-  return `${Number(price).toFixed(2)} €`;
+  return euroFormatter.format(Number(price));
 }
 
 /**

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Button, Stack, TextField, Typography } from '@mui/material';
+import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog.jsx';
 import DeleteAccountDialog from '../../components/DeleteAccountDialog/DeleteAccountDialog.jsx';
 import ImageUploadField from '../../components/ImageUploadField/ImageUploadField.jsx';
 import OrderSummary from '../../components/OrderSummary/OrderSummary.jsx';
@@ -186,6 +187,9 @@ function MyProductsSection() {
   const { products, deleteProduct } = useProducts();
   const [sales, setSales] = useState([]);
   const [errorMessage, setErrorMessage] = useState('');
+  // Annonce dont la suppression est en attente de confirmation, et vente en attente de confirmation d'expédition.
+  const [productToDelete, setProductToDelete] = useState(null);
+  const [saleToShip, setSaleToShip] = useState(null);
 
   const myProducts = products.filter((product) => product.owner_id === currentUser.id);
 
@@ -202,11 +206,10 @@ function MyProductsSection() {
     return sales.find((sale) => sale.product_id === productId);
   }
 
-  /** Le vendeur indique qu'il a expédié l'article : l'acheteur le verra dans « Mes commandes ». */
-  async function handleShip(sale) {
-    if (!window.confirm(`Confirmer l’expédition à ${sale.shipping_name}, ${sale.shipping_address} ?`)) {
-      return;
-    }
+  /** Marque l'article comme expédié après confirmation (l'acheteur le verra dans « Mes commandes »). */
+  async function confirmShip() {
+    const sale = saleToShip;
+    setSaleToShip(null);
     try {
       const { shipped_at: shippedAt } = await markItemAsShipped(sale.order_item_id);
       // On met à jour cette vente dans la liste, sans recharger toutes les ventes.
@@ -221,10 +224,9 @@ function MyProductsSection() {
     }
   }
 
-  async function handleDelete(product) {
-    if (!window.confirm(`Supprimer l'annonce « ${product.title} » ?`)) {
-      return;
-    }
+  async function confirmDelete() {
+    const product = productToDelete;
+    setProductToDelete(null);
     try {
       await deleteProduct(product.id);
       setErrorMessage('');
@@ -248,13 +250,34 @@ function MyProductsSection() {
               key={product.id}
               product={product}
               sale={findSale(product.id)}
-              onShip={handleShip}
+              onShip={setSaleToShip}
               onEdit={() => navigate(`/product/${product.id}?edit=1`)}
-              onDelete={handleDelete}
+              onDelete={setProductToDelete}
             />
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={productToDelete !== null}
+        title="Supprimer cette annonce ?"
+        confirmLabel="Supprimer"
+        confirmColor="error"
+        onConfirm={confirmDelete}
+        onClose={() => setProductToDelete(null)}
+      >
+        {productToDelete && `L’annonce « ${productToDelete.title} » sera retirée du site. Cette action est définitive.`}
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={saleToShip !== null}
+        title="Confirmer l’expédition ?"
+        confirmLabel="Marquer comme expédié"
+        onConfirm={confirmShip}
+        onClose={() => setSaleToShip(null)}
+      >
+        {saleToShip && `Confirmer l’expédition à ${saleToShip.shipping_name}, ${saleToShip.shipping_address} ?`}
+      </ConfirmDialog>
     </>
   );
 }

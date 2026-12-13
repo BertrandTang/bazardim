@@ -254,16 +254,16 @@ describe('Cart (panier)', () => {
     const { user } = await renderWithProviders(<Cart />);
     // Ligne du récapitulatif (libellé + montant) : le <div> qui contient le libellé <dt>.
     const summaryLine = (label) => screen.getByText(label, { selector: 'dt' }).parentElement;
-    expect(summaryLine('Articles')).toHaveTextContent('134.98 €');
+    expect(summaryLine('Articles')).toHaveTextContent('134,98 €');
     // Frais de service affichés avant le paiement : 0.70 € + 5 % de 134.98 € (6.75 €) = 7.45 €.
-    expect(summaryLine('Frais de service')).toHaveTextContent('7.45 €');
-    expect(summaryLine('Total')).toHaveTextContent('142.43 €');
+    expect(summaryLine('Frais de service')).toHaveTextContent('7,45 €');
+    expect(summaryLine('Total')).toHaveTextContent('142,43 €');
     // Pièces uniques : pas de boutons de quantité.
     expect(screen.queryByRole('button', { name: '+' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Retirer Figurine – Vegeta/ }));
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
-    expect(summaryLine('Total')).toHaveTextContent('79.44 €'); // 74.99 € + 4.45 € de frais
+    expect(summaryLine('Total')).toHaveTextContent('79,44 €'); // 74.99 € + 4.45 € de frais
 
     await user.click(screen.getByRole('button', { name: 'Vider le panier' }));
     expect(screen.getByText('Votre panier est vide.')).toBeInTheDocument();
@@ -413,7 +413,6 @@ describe('Product (fiche produit)', () => {
 
   it('permet au propriétaire de modifier puis supprimer son annonce', async () => {
     loginAs(1);
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const { user } = await renderWithProviders(<Product />, { route: '/product/1', path: '/product/:id' });
 
     // Le propriétaire ne peut pas s'écrire à lui-même.
@@ -427,20 +426,24 @@ describe('Product (fiche produit)', () => {
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Vegeta modifié');
 
+    // Le clic ouvre une fenêtre de confirmation ; on confirme dedans.
     await user.click(screen.getByRole('button', { name: 'Supprimer' }));
-    expect(screen.getByTestId('current-location')).toHaveTextContent('/profile');
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Supprimer' }));
+    expect(screen.getByTestId('current-location')).toHaveTextContent('/profile/my-products');
   });
 
   it('permet à un administrateur de supprimer l’annonce d’un autre vendeur (modération)', async () => {
     loginAs(8); // administrateur
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const { user } = await renderWithProviders(<Product />, { route: '/product/1', path: '/product/:id' });
 
     // Ce n'est pas son annonce : pas de bouton « Modifier ».
     expect(screen.queryByRole('button', { name: 'Modifier' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Supprimer (modération)' }));
-    expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('CollectionneurDu92'));
+    // La fenêtre de confirmation nomme le vendeur concerné.
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('CollectionneurDu92');
+    await user.click(within(dialog).getByRole('button', { name: 'Supprimer' }));
     expect(screen.getByTestId('current-location')).toHaveTextContent(/^\/$/);
   });
 
@@ -539,13 +542,14 @@ describe('Profile (mon profil)', () => {
   it('liste mes produits et mes likes', async () => {
     loginAs(1);
     await likeProduct(2); // l'utilisateur 1 a mis le produit 2 (Luffy) en favori
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const { user } = await renderWithProviders(profilePage, PROFILE_ROUTE);
 
     await user.click(screen.getByRole('link', { name: 'Mes produits' }));
     const myProductsCount = screen.getAllByRole('article').length;
     await user.click(screen.getAllByRole('button', { name: 'Supprimer' })[0]);
-    expect(screen.getAllByRole('article')).toHaveLength(myProductsCount - 1);
+    // On confirme la suppression dans la fenêtre, puis on attend sa fermeture et la mise à jour de la liste.
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Supprimer' }));
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(myProductsCount - 1));
 
     await user.click(screen.getByRole('link', { name: 'Mes likes' }));
     expect(screen.getByRole('heading', { name: PRODUCTS[1].title })).toBeInTheDocument();
@@ -573,8 +577,9 @@ describe('Profile (mon profil)', () => {
     // Le vendeur voit à qui et où expédier l'article, puis indique qu'il l'a expédié (après confirmation).
     expect(within(soldCard).getByText('Marie Dupont, 1 rue de Paris')).toBeInTheDocument();
     expect(within(soldCard).getByText('06 12 34 56 78')).toBeInTheDocument();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     await user.click(within(soldCard).getByRole('button', { name: 'Marquer comme expédié' }));
+    // On confirme l'expédition dans la fenêtre.
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Marquer comme expédié' }));
     expect(await within(soldCard).findByText(/Expédié le/)).toBeInTheDocument();
     expect(within(soldCard).queryByRole('button', { name: 'Marquer comme expédié' })).not.toBeInTheDocument();
 
@@ -660,8 +665,8 @@ describe('Profile (mon profil)', () => {
     await user.click(screen.getByRole('link', { name: 'Mes commandes' }));
     expect(await screen.findByRole('heading', { name: /Commande n° 1/ })).toBeInTheDocument();
     // Articles : 74.99 € + 99.99 € = 174.98 € ; frais : 0.70 € + 5 % (8.75 €) = 9.45 €.
-    expect(screen.getByText(/^Frais de service/)).toHaveTextContent('9.45 €');
-    expect(screen.getByText(/^Total/)).toHaveTextContent('184.43 €');
+    expect(screen.getByText(/^Frais de service/)).toHaveTextContent('9,45 €');
+    expect(screen.getByText(/^Total/)).toHaveTextContent('184,43 €');
   });
 });
 

@@ -16,7 +16,7 @@ describe('ProductCard', () => {
   it('affiche le produit et ses liens', async () => {
     await renderWithProviders(<ProductCard product={vegeta} />);
     expect(screen.getByRole('heading', { name: vegeta.title })).toBeInTheDocument();
-    expect(screen.getByText('59.99 €')).toBeInTheDocument();
+    expect(screen.getByText('59,99 €')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /CollectionneurDu92/ })).toHaveAttribute('href', '/user/1');
   });
 
